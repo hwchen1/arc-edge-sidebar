@@ -1,0 +1,1906 @@
+(() => {
+  if (window !== window.top) return;
+  if (window.__ARC_EDGE_SIDEBAR_MOUNTED__) return;
+  window.__ARC_EDGE_SIDEBAR_MOUNTED__ = true;
+
+  const GROUP_COLORS = {
+    blue: { dot: "#60a5fa", bg: "rgba(96, 165, 250, 0.14)", border: "rgba(96, 165, 250, 0.34)" },
+    purple: { dot: "#c084fc", bg: "rgba(192, 132, 252, 0.14)", border: "rgba(192, 132, 252, 0.34)" },
+    pink: { dot: "#f472b6", bg: "rgba(244, 114, 182, 0.14)", border: "rgba(244, 114, 182, 0.34)" },
+    red: { dot: "#f87171", bg: "rgba(248, 113, 113, 0.14)", border: "rgba(248, 113, 113, 0.34)" },
+    orange: { dot: "#fb923c", bg: "rgba(251, 146, 60, 0.14)", border: "rgba(251, 146, 60, 0.34)" },
+    yellow: { dot: "#facc15", bg: "rgba(250, 204, 21, 0.13)", border: "rgba(250, 204, 21, 0.32)" },
+    green: { dot: "#4ade80", bg: "rgba(74, 222, 128, 0.14)", border: "rgba(74, 222, 128, 0.34)" },
+    cyan: { dot: "#22d3ee", bg: "rgba(34, 211, 238, 0.14)", border: "rgba(34, 211, 238, 0.34)" },
+    grey: { dot: "#9ca3af", bg: "rgba(156, 163, 175, 0.14)", border: "rgba(156, 163, 175, 0.3)" }
+  };
+  const COLOR_KEYS = Object.keys(GROUP_COLORS);
+
+  const ICONS = {
+    back: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg>`,
+    forward: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg>`,
+    reload: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8a5 5 0 1 1-1.35-3.42"/><path d="M13 3.2v2.7h-2.7"/></svg>`,
+    link: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.8 9.2l2.4-2.4"/><path d="M5.6 10.4a2.4 2.4 0 0 1 0-3.4l1.2-1.2a2.4 2.4 0 0 1 3.4 0"/><path d="M10.4 5.6a2.4 2.4 0 0 1 0 3.4l-1.2 1.2a2.4 2.4 0 0 1-3.4 0"/></svg>`,
+    check: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.3l3 3 6-6.5"/></svg>`,
+    star: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M8 2.2l1.8 3.65 4.03.58-2.92 2.84.69 4.01L8 11.38l-3.6 1.9.69-4.01-2.92-2.84 4.03-.58L8 2.2z"/></svg>`,
+    starFilled: `<svg viewBox="0 0 16 16" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M8 2.2l1.8 3.65 4.03.58-2.92 2.84.69 4.01L8 11.38l-3.6 1.9.69-4.01-2.92-2.84 4.03-.58L8 2.2z"/></svg>`,
+    fullscreen: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 6V2.8H6M10 2.8h3.2V6M13.2 10v3.2H10M6 13.2H2.8V10"/></svg>`,
+    pin: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.8 2.8l3.4 3.4-1.6 1.6-1.1-.4-2.2 2.2.4 2-1.2 1.2-2.3-2.3L2.8 13l2.5-2.4-2.3-2.3 1.2-1.2 2 .4 2.2-2.2-.4-1.1 1.8-1.4z"/></svg>`,
+    plus: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg>`,
+    close: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>`,
+    globe: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="5.5"/><path d="M2.8 8h10.4M8 2.5c1.7 1.6 2.5 3.4 2.5 5.5S9.7 11.9 8 13.5C6.3 11.9 5.5 10.1 5.5 8S6.3 4.1 8 2.5z"/></svg>`,
+    volume: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.2h2.6l3.2-2.7v9l-3.2-2.7H3z"/><path d="M11.4 5.8a3.2 3.2 0 0 1 0 4.4"/></svg>`,
+    muted: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.2h2.6l3.2-2.7v9l-3.2-2.7H3z"/><path d="M11.2 6.2l3 3.6M14.2 6.2l-3 3.6"/></svg>`,
+    search: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="7.2" cy="7.2" r="4.3"/><path d="M10.5 10.5l3 3"/></svg>`,
+    chevron: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l4 4-4 4"/></svg>`,
+    folder: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.3 4.5a1.2 1.2 0 0 1 1.2-1.2h3l1.4 1.5h4.6a1.2 1.2 0 0 1 1.2 1.2v5.5a1.2 1.2 0 0 1-1.2 1.2h-9a1.2 1.2 0 0 1-1.2-1.2V4.5z"/></svg>`,
+    edit: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.9 3.1l2 2-7.1 7.1-2.5.5.5-2.5 7.1-7.1z"/></svg>`,
+    ungroup: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 4H3.5v8h3M9.5 8h4M11.5 6l2 2-2 2"/></svg>`,
+    sparkles: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.2l1.1 3.2 3.2 1.1-3.2 1.1L8 10.8 6.9 7.6 3.7 6.5l3.2-1.1L8 2.2z"/><path d="M12.2 10.2l.5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5-1.5-.5 1.5-.5.5-1.5z"/></svg>`
+  };
+
+  let state = {
+    tabs: [],
+    groups: {},
+    activeTabId: null,
+    isFullscreen: false,
+    isBookmarked: false,
+    settings: {
+      fullscreenOnly: false,
+      sidebarWidth: 280,
+      triggerWidth: 12,
+      pinned: false
+    }
+  };
+
+  let isOpen = false;
+  let isInputFocused = false;
+  let isPointerOverSidebar = false;
+  let dragState = null;
+  let editingGroupId = null;
+  let groupPickerTabId = null;
+  let openTimer = null;
+  let closeTimer = null;
+  let suggestTimer = null;
+  let suggestions = [];
+  let selectedSuggestionIdx = -1;
+  let copyFeedbackTimer = null;
+
+  function sendMessage(payload) {
+    return new Promise((resolve) => {
+      try {
+        chrome.runtime.sendMessage(payload, (res) => {
+          if (chrome.runtime.lastError) {
+            resolve({ ok: false });
+            return;
+          }
+          resolve(res || { ok: false });
+        });
+      } catch {
+        resolve({ ok: false });
+      }
+    });
+  }
+
+  function createHost() {
+    const existing = document.getElementById("arc-edge-sidebar-root");
+    if (existing) existing.remove();
+    const host = document.createElement("div");
+    host.id = "arc-edge-sidebar-root";
+    host.style.cssText =
+      "all:initial;position:fixed;inset:0;pointer-events:none;z-index:2147483647;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','PingFang SC','Helvetica Neue',sans-serif;";
+    const shadow = host.attachShadow({ mode: "open" });
+
+    shadow.innerHTML = `
+      <style>
+        *, *::before, *::after {
+          box-sizing: border-box;
+        }
+        :host {
+          all: initial;
+          font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+          color: #f4f4f6;
+          -webkit-font-smoothing: antialiased;
+        }
+        .trigger-zone {
+          position: fixed;
+          top: 0;
+          left: 0;
+          bottom: 0;
+          width: 12px;
+          pointer-events: auto;
+          z-index: 1;
+          background: transparent;
+        }
+        .trigger-zone.disabled {
+          pointer-events: none;
+        }
+        .trigger-indicator {
+          position: fixed;
+          left: 2px;
+          top: 50%;
+          transform: translateY(-50%);
+          width: 3px;
+          height: 48px;
+          border-radius: 99px;
+          background: rgba(130, 154, 255, 0.55);
+          box-shadow: 0 0 8px rgba(130, 154, 255, 0.35);
+          opacity: 0.38;
+          transition: opacity 0.2s ease, transform 0.2s ease;
+          pointer-events: none;
+        }
+        .trigger-zone.disabled + .trigger-indicator {
+          opacity: 0;
+        }
+        .trigger-zone:hover + .trigger-indicator {
+          opacity: 0.95;
+          transform: translateY(-50%) scaleY(1.15);
+        }
+
+        .sidebar-shell {
+          position: fixed;
+          top: 8px;
+          left: 8px;
+          bottom: 8px;
+          width: 282px;
+          border-radius: 14px;
+          background: rgba(24, 24, 30, 0.88);
+          backdrop-filter: blur(26px) saturate(180%);
+          -webkit-backdrop-filter: blur(26px) saturate(180%);
+          border: 1px solid rgba(255, 255, 255, 0.13);
+          box-shadow:
+            0 18px 48px rgba(0, 0, 0, 0.48),
+            0 2px 8px rgba(0, 0, 0, 0.28),
+            inset 0 1px 0 rgba(255, 255, 255, 0.08);
+          display: flex;
+          flex-direction: column;
+          padding: 10px;
+          gap: 8px;
+          pointer-events: none;
+          opacity: 0;
+          transform: translate3d(calc(-100% - 16px), 0, 0);
+          transition:
+            transform 150ms cubic-bezier(0.2, 0.85, 0.25, 1),
+            opacity 120ms ease;
+          z-index: 2;
+          user-select: none;
+        }
+        .sidebar-shell.open {
+          pointer-events: auto;
+          opacity: 1;
+          transform: translate3d(0, 0, 0);
+        }
+
+        /* Top controls */
+        .topbar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 4px;
+          flex-shrink: 0;
+        }
+        .btn-group {
+          display: flex;
+          align-items: center;
+          gap: 2px;
+        }
+        .icon-btn {
+          width: 28px;
+          height: 28px;
+          border: none;
+          border-radius: 8px;
+          background: transparent;
+          color: rgba(244, 244, 248, 0.78);
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          padding: 0;
+          transition: background 120ms ease, color 120ms ease, transform 100ms ease;
+        }
+        .icon-btn:hover {
+          background: rgba(255, 255, 255, 0.11);
+          color: #ffffff;
+        }
+        .icon-btn:active {
+          transform: scale(0.94);
+        }
+        .icon-btn.active {
+          background: rgba(114, 137, 255, 0.26);
+          color: #a9b8ff;
+        }
+        .icon-btn.bookmarked {
+          color: #f6c453;
+        }
+        .icon-btn svg {
+          width: 15px;
+          height: 15px;
+        }
+
+        /* URL / Search box */
+        .url-wrap {
+          position: relative;
+          flex-shrink: 0;
+        }
+        .url-box {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          height: 34px;
+          padding: 0 5px 0 10px;
+          border-radius: 10px;
+          background: rgba(255, 255, 255, 0.08);
+          border: 1px solid rgba(255, 255, 255, 0.08);
+          transition: background 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+        }
+        .url-copy-btn {
+          width: 24px;
+          height: 24px;
+          border: none;
+          border-radius: 6px;
+          background: transparent;
+          color: rgba(244, 244, 248, 0.62);
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          padding: 0;
+          flex-shrink: 0;
+          transition: background 120ms ease, color 120ms ease, transform 100ms ease;
+        }
+        .url-copy-btn:hover {
+          background: rgba(255, 255, 255, 0.14);
+          color: #ffffff;
+        }
+        .url-copy-btn:active {
+          transform: scale(0.92);
+        }
+        .url-copy-btn svg {
+          width: 14px;
+          height: 14px;
+        }
+        .url-box:hover {
+          background: rgba(255, 255, 255, 0.11);
+        }
+        .url-box.focused {
+          background: rgba(16, 16, 22, 0.94);
+          border-color: rgba(130, 154, 255, 0.65);
+          box-shadow: 0 0 0 2px rgba(130, 154, 255, 0.22);
+        }
+        .url-icon {
+          width: 14px;
+          height: 14px;
+          color: rgba(255, 255, 255, 0.5);
+          flex-shrink: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        .url-icon svg {
+          width: 14px;
+          height: 14px;
+        }
+        .url-input {
+          flex: 1;
+          min-width: 0;
+          border: none;
+          outline: none;
+          background: transparent;
+          color: #f5f5f7;
+          font-size: 12.5px;
+          font-family: inherit;
+          line-height: 1.4;
+          text-overflow: ellipsis;
+        }
+        .url-input::placeholder {
+          color: rgba(255, 255, 255, 0.42);
+        }
+
+        /* Autocomplete dropdown */
+        .suggestions {
+          position: absolute;
+          top: calc(100% + 6px);
+          left: 0;
+          right: 0;
+          max-height: 260px;
+          overflow-y: auto;
+          background: rgba(28, 28, 35, 0.98);
+          border: 1px solid rgba(255, 255, 255, 0.14);
+          border-radius: 10px;
+          box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+          padding: 4px;
+          display: none;
+          z-index: 20;
+        }
+        .suggestions.visible {
+          display: block;
+        }
+        .suggest-item {
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+          padding: 7px 8px;
+          border-radius: 7px;
+          cursor: pointer;
+          transition: background 100ms ease;
+        }
+        .suggest-item:hover,
+        .suggest-item.selected {
+          background: rgba(130, 154, 255, 0.22);
+        }
+        .suggest-title {
+          font-size: 12px;
+          color: #f4f4f6;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          display: flex;
+          align-items: center;
+          gap: 6px;
+        }
+        .suggest-badge {
+          font-size: 10px;
+          padding: 1px 5px;
+          border-radius: 4px;
+          background: rgba(255, 255, 255, 0.1);
+          color: rgba(255, 255, 255, 0.72);
+          flex-shrink: 0;
+        }
+        .suggest-url {
+          font-size: 11px;
+          color: rgba(255, 255, 255, 0.48);
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        /* Pinned tabs grid */
+        .pinned-grid {
+          display: none;
+          grid-template-columns: repeat(5, 1fr);
+          gap: 6px;
+          flex-shrink: 0;
+        }
+        .pinned-grid.has-items {
+          display: grid;
+        }
+        .pinned-tile {
+          height: 36px;
+          border-radius: 9px;
+          background: rgba(255, 255, 255, 0.07);
+          border: 1px solid rgba(255, 255, 255, 0.06);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          transition: background 120ms ease, border-color 120ms ease;
+        }
+        .pinned-tile:hover {
+          background: rgba(255, 255, 255, 0.14);
+        }
+        .pinned-tile.active {
+          background: rgba(255, 255, 255, 0.2);
+          border-color: rgba(255, 255, 255, 0.24);
+        }
+        .pinned-tile img {
+          width: 16px;
+          height: 16px;
+          border-radius: 3px;
+        }
+
+        /* Quick actions row */
+        .quick-actions {
+          display: flex;
+          align-items: center;
+          gap: 4px;
+          flex-shrink: 0;
+        }
+        .action-pill {
+          height: 30px;
+          padding: 0 9px;
+          border-radius: 8px;
+          border: 1px solid rgba(255, 255, 255, 0.08);
+          background: rgba(255, 255, 255, 0.05);
+          color: rgba(244, 244, 248, 0.82);
+          font-size: 11.5px;
+          font-family: inherit;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 5px;
+          cursor: pointer;
+          transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+          white-space: nowrap;
+        }
+        .action-pill.grow {
+          flex: 1;
+          justify-content: flex-start;
+        }
+        .action-pill:hover {
+          background: rgba(255, 255, 255, 0.12);
+          border-color: rgba(255, 255, 255, 0.15);
+          color: #ffffff;
+        }
+        .action-pill svg {
+          width: 13px;
+          height: 13px;
+          flex-shrink: 0;
+        }
+
+        .divider {
+          height: 1px;
+          background: rgba(255, 255, 255, 0.09);
+          margin: 0 2px;
+          flex-shrink: 0;
+        }
+
+        /* Tab list & groups */
+        .tabs-list {
+          flex: 1;
+          overflow-y: auto;
+          overflow-x: hidden;
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+          padding-right: 2px;
+        }
+        .tabs-list::-webkit-scrollbar {
+          width: 4px;
+        }
+        .tabs-list::-webkit-scrollbar-thumb {
+          background: rgba(255, 255, 255, 0.16);
+          border-radius: 99px;
+        }
+
+        .group-block {
+          display: flex;
+          flex-direction: column;
+          border-radius: 10px;
+          background: rgba(255, 255, 255, 0.035);
+          border: 1px solid rgba(255, 255, 255, 0.07);
+          padding: 3px;
+          gap: 2px;
+          flex-shrink: 0;
+        }
+        .group-header {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          height: 30px;
+          padding: 0 6px;
+          border-radius: 7px;
+          cursor: pointer;
+          transition: background 110ms ease;
+        }
+        .group-header:hover {
+          background: rgba(255, 255, 255, 0.08);
+        }
+        .group-chevron {
+          width: 14px;
+          height: 14px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          color: rgba(255, 255, 255, 0.56);
+          transition: transform 140ms ease;
+          flex-shrink: 0;
+        }
+        .group-chevron.expanded {
+          transform: rotate(90deg);
+        }
+        .group-chevron svg {
+          width: 12px;
+          height: 12px;
+        }
+        .group-dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          flex-shrink: 0;
+        }
+        .group-title {
+          flex: 1;
+          min-width: 0;
+          font-size: 12px;
+          font-weight: 600;
+          color: rgba(248, 248, 252, 0.92);
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .group-count {
+          font-size: 10.5px;
+          color: rgba(255, 255, 255, 0.48);
+          padding: 1px 5px;
+          border-radius: 99px;
+          background: rgba(255, 255, 255, 0.07);
+          flex-shrink: 0;
+        }
+        .group-actions {
+          display: none;
+          align-items: center;
+          gap: 1px;
+          flex-shrink: 0;
+        }
+        .group-header:hover .group-actions {
+          display: flex;
+        }
+        .group-header:hover .group-count {
+          display: none;
+        }
+
+        .group-editor {
+          display: flex;
+          flex-direction: column;
+          gap: 6px;
+          padding: 6px;
+          border-radius: 8px;
+          background: rgba(14, 14, 20, 0.9);
+          border: 1px solid rgba(130, 154, 255, 0.45);
+          margin: 2px;
+        }
+        .group-editor-input {
+          width: 100%;
+          height: 26px;
+          padding: 0 8px;
+          border-radius: 6px;
+          border: 1px solid rgba(255, 255, 255, 0.14);
+          background: rgba(255, 255, 255, 0.08);
+          color: #ffffff;
+          font-size: 12px;
+          font-family: inherit;
+          outline: none;
+        }
+        .group-editor-input:focus {
+          border-color: rgba(130, 154, 255, 0.8);
+        }
+        .color-palette {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 4px;
+        }
+        .color-swatch {
+          width: 16px;
+          height: 16px;
+          border-radius: 50%;
+          border: 2px solid transparent;
+          cursor: pointer;
+          padding: 0;
+          transition: transform 100ms ease, border-color 100ms ease;
+        }
+        .color-swatch:hover {
+          transform: scale(1.15);
+        }
+        .color-swatch.selected {
+          border-color: #ffffff;
+          transform: scale(1.15);
+        }
+
+        .group-children {
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+          padding-left: 10px;
+          margin-left: 9px;
+          border-left: 2px solid rgba(255, 255, 255, 0.14);
+        }
+        .group-children.collapsed {
+          display: none;
+        }
+
+        .tab-item {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          height: 32px;
+          padding: 0 7px;
+          border-radius: 8px;
+          cursor: pointer;
+          color: rgba(244, 244, 248, 0.82);
+          transition: background 110ms ease, color 110ms ease;
+          flex-shrink: 0;
+          position: relative;
+        }
+        .tab-item:hover {
+          background: rgba(255, 255, 255, 0.09);
+          color: #ffffff;
+        }
+        .tab-item.active {
+          background: rgba(255, 255, 255, 0.17);
+          color: #ffffff;
+          font-weight: 500;
+        }
+        .tab-favicon {
+          width: 15px;
+          height: 15px;
+          border-radius: 4px;
+          flex-shrink: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: rgba(255, 255, 255, 0.55);
+          overflow: hidden;
+        }
+        .tab-favicon img {
+          width: 15px;
+          height: 15px;
+          object-fit: contain;
+        }
+        .tab-favicon svg {
+          width: 14px;
+          height: 14px;
+        }
+        .tab-title {
+          flex: 1;
+          min-width: 0;
+          font-size: 12.5px;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .tab-actions {
+          display: flex;
+          align-items: center;
+          gap: 1px;
+          flex-shrink: 0;
+        }
+        .tab-mini-btn {
+          width: 21px;
+          height: 21px;
+          border: none;
+          border-radius: 6px;
+          background: transparent;
+          color: rgba(255, 255, 255, 0.65);
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          padding: 0;
+          opacity: 0;
+          transition: opacity 100ms ease, background 100ms ease, color 100ms ease;
+        }
+        .tab-mini-btn.always-show {
+          opacity: 0.9;
+        }
+        .tab-item:hover .tab-mini-btn,
+        .group-header:hover .tab-mini-btn {
+          opacity: 1;
+        }
+        .tab-mini-btn:hover {
+          background: rgba(255, 255, 255, 0.16);
+          color: #ffffff;
+        }
+        .tab-mini-btn svg {
+          width: 12px;
+          height: 12px;
+        }
+
+        /* Inline add-to-group picker */
+        .group-picker {
+          margin: 2px 4px 4px 20px;
+          padding: 4px;
+          border-radius: 8px;
+          background: rgba(16, 16, 22, 0.96);
+          border: 1px solid rgba(255, 255, 255, 0.14);
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+        }
+        .picker-option {
+          display: flex;
+          align-items: center;
+          gap: 7px;
+          padding: 5px 8px;
+          border-radius: 6px;
+          border: none;
+          background: transparent;
+          color: rgba(244, 244, 248, 0.88);
+          font-size: 11.5px;
+          font-family: inherit;
+          cursor: pointer;
+          text-align: left;
+        }
+        .picker-option:hover {
+          background: rgba(130, 154, 255, 0.22);
+          color: #ffffff;
+        }
+
+        /* Footer */
+        .footer {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 4px 4px 0;
+          border-top: 1px solid rgba(255, 255, 255, 0.08);
+          flex-shrink: 0;
+          font-size: 11px;
+          color: rgba(255, 255, 255, 0.52);
+        }
+        .toggle-label {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          cursor: pointer;
+          color: rgba(255, 255, 255, 0.68);
+        }
+        .toggle-label:hover {
+          color: #ffffff;
+        }
+        .switch {
+          position: relative;
+          width: 26px;
+          height: 15px;
+          border-radius: 99px;
+          background: rgba(255, 255, 255, 0.18);
+          transition: background 150ms ease;
+        }
+        .switch::after {
+          content: "";
+          position: absolute;
+          top: 2px;
+          left: 2px;
+          width: 11px;
+          height: 11px;
+          border-radius: 50%;
+          background: #ffffff;
+          transition: transform 150ms ease;
+        }
+        .switch.on {
+          background: #6c84ff;
+        }
+        .switch.on::after {
+          transform: translateX(11px);
+        }
+
+        .toast {
+          position: absolute;
+          bottom: 40px;
+          left: 50%;
+          transform: translateX(-50%) translateY(6px);
+          background: rgba(16, 16, 22, 0.96);
+          border: 1px solid rgba(255, 255, 255, 0.15);
+          color: #fff;
+          font-size: 11.5px;
+          padding: 5px 10px;
+          border-radius: 8px;
+          opacity: 0;
+          pointer-events: none;
+          transition: opacity 150ms ease, transform 150ms ease;
+          white-space: nowrap;
+          z-index: 30;
+        }
+        .toast.visible {
+          opacity: 1;
+          transform: translateX(-50%) translateY(0);
+        }
+
+        /* Drag & Drop indicators */
+        .dragging {
+          opacity: 0.36;
+        }
+        .drop-before {
+          box-shadow: inset 0 2px 0 0 #7c95ff !important;
+        }
+        .drop-after {
+          box-shadow: inset 0 -2px 0 0 #7c95ff !important;
+        }
+        .drop-left {
+          box-shadow: inset 2px 0 0 0 #7c95ff !important;
+        }
+        .drop-right {
+          box-shadow: inset -2px 0 0 0 #7c95ff !important;
+        }
+        .drop-into {
+          outline: 1.5px solid #7c95ff !important;
+          background: rgba(124, 149, 255, 0.24) !important;
+        }
+      </style>
+
+      <div class="trigger-zone" id="triggerZone"></div>
+      <div class="trigger-indicator" id="triggerIndicator"></div>
+
+      <aside class="sidebar-shell" id="sidebar">
+        <div class="topbar">
+          <div class="btn-group">
+            <button class="icon-btn" id="btnBack" title="后退">${ICONS.back}</button>
+            <button class="icon-btn" id="btnForward" title="前进">${ICONS.forward}</button>
+            <button class="icon-btn" id="btnReload" title="刷新 (Shift+点击 强制刷新)">${ICONS.reload}</button>
+          </div>
+          <div class="btn-group">
+            <button class="icon-btn" id="btnBookmark" title="收藏/取消收藏当前网页">${ICONS.star}</button>
+            <button class="icon-btn" id="btnFullscreen" title="切换全屏模式">${ICONS.fullscreen}</button>
+            <button class="icon-btn" id="btnPin" title="固定侧边栏">${ICONS.pin}</button>
+          </div>
+        </div>
+
+        <div class="url-wrap">
+          <div class="url-box" id="urlBox">
+            <span class="url-icon">${ICONS.search}</span>
+            <input
+              type="text"
+              class="url-input"
+              id="urlInput"
+              placeholder="输入网址或搜索（⌘+Enter 新标签）"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button class="url-copy-btn" id="btnCopyUrl" title="复制当前网址">${ICONS.link}</button>
+          </div>
+          <div class="suggestions" id="suggestions"></div>
+        </div>
+
+        <div class="pinned-grid" id="pinnedGrid"></div>
+
+        <div class="quick-actions">
+          <button class="action-pill grow" id="btnNewTab" title="新建标签页">
+            ${ICONS.plus}
+            <span>新标签</span>
+          </button>
+          <button class="action-pill" id="btnNewGroup" title="将当前标签放入新分组">
+            ${ICONS.folder}
+            <span>建分组</span>
+          </button>
+          <button class="action-pill" id="btnAutoGroup" title="将相同域名的未分组标签自动合并成组">
+            ${ICONS.sparkles}
+            <span>自动分组</span>
+          </button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="tabs-list" id="tabsList"></div>
+
+        <div class="footer">
+          <span id="tabCount">0 个标签</span>
+          <label class="toggle-label" id="fullscreenOnlyToggle" title="开启后仅在 Chrome 全屏时响应左边缘悬停">
+            <span>仅全屏</span>
+            <span class="switch" id="fullscreenOnlySwitch"></span>
+          </label>
+        </div>
+
+        <div class="toast" id="toast"></div>
+      </aside>
+    `;
+
+    (document.documentElement || document.body).appendChild(host);
+    return { host, shadow };
+  }
+
+  const { host, shadow } = createHost();
+  const els = {
+    triggerZone: shadow.getElementById("triggerZone"),
+    sidebar: shadow.getElementById("sidebar"),
+    btnBack: shadow.getElementById("btnBack"),
+    btnForward: shadow.getElementById("btnForward"),
+    btnReload: shadow.getElementById("btnReload"),
+    btnCopyUrl: shadow.getElementById("btnCopyUrl"),
+    btnBookmark: shadow.getElementById("btnBookmark"),
+    btnFullscreen: shadow.getElementById("btnFullscreen"),
+    btnPin: shadow.getElementById("btnPin"),
+    urlBox: shadow.getElementById("urlBox"),
+    urlInput: shadow.getElementById("urlInput"),
+    suggestions: shadow.getElementById("suggestions"),
+    pinnedGrid: shadow.getElementById("pinnedGrid"),
+    btnNewTab: shadow.getElementById("btnNewTab"),
+    btnNewGroup: shadow.getElementById("btnNewGroup"),
+    btnAutoGroup: shadow.getElementById("btnAutoGroup"),
+    tabsList: shadow.getElementById("tabsList"),
+    tabCount: shadow.getElementById("tabCount"),
+    fullscreenOnlyToggle: shadow.getElementById("fullscreenOnlyToggle"),
+    fullscreenOnlySwitch: shadow.getElementById("fullscreenOnlySwitch"),
+    toast: shadow.getElementById("toast")
+  };
+
+  function showToast(text) {
+    els.toast.textContent = text;
+    els.toast.classList.add("visible");
+    clearTimeout(copyFeedbackTimer);
+    copyFeedbackTimer = setTimeout(() => {
+      els.toast.classList.remove("visible");
+    }, 1700);
+  }
+
+  function isInteracting() {
+    return isInputFocused || editingGroupId !== null || groupPickerTabId !== null || dragState !== null;
+  }
+
+  function clearDropIndicators() {
+    shadow
+      .querySelectorAll(".drop-before, .drop-after, .drop-left, .drop-right, .drop-into")
+      .forEach((el) => el.classList.remove("drop-before", "drop-after", "drop-left", "drop-right", "drop-into"));
+  }
+
+  function resetDragState() {
+    dragState = null;
+    clearDropIndicators();
+    shadow.querySelectorAll(".dragging").forEach((el) => el.classList.remove("dragging"));
+  }
+
+  function isTriggerAllowed() {
+    if (document.fullscreenElement) return false;
+    if (state.settings.fullscreenOnly && !state.isFullscreen) return false;
+    return true;
+  }
+
+  function updateTriggerState() {
+    const allowed = isTriggerAllowed();
+    els.triggerZone.classList.toggle("disabled", !allowed);
+    if (!allowed && !state.settings.pinned && isOpen) {
+      closeSidebar(true);
+    }
+  }
+
+  function formatDisplayUrl(url) {
+    try {
+      const u = new URL(url);
+      return u.hostname.replace(/^www\./, "") + (u.pathname === "/" ? "" : u.pathname);
+    } catch {
+      return url || "";
+    }
+  }
+
+  function createFaviconEl(favIconUrl) {
+    const wrap = document.createElement("span");
+    wrap.className = "tab-favicon";
+    if (favIconUrl && !favIconUrl.startsWith("chrome://")) {
+      const img = document.createElement("img");
+      img.src = favIconUrl;
+      img.alt = "";
+      img.onerror = () => {
+        wrap.innerHTML = ICONS.globe;
+      };
+      wrap.appendChild(img);
+    } else {
+      wrap.innerHTML = ICONS.globe;
+    }
+    return wrap;
+  }
+
+  function buildTabRow(tab, inGroup) {
+    const container = document.createElement("div");
+
+    const row = document.createElement("div");
+    row.className = "tab-item" + (tab.active ? " active" : "");
+    row.title = `${tab.title}\n${tab.url}`;
+    row.draggable = true;
+
+    row.addEventListener("dragstart", (e) => {
+      if (e.target.closest("button, input")) {
+        e.preventDefault();
+        return;
+      }
+      dragState = { type: "tab", id: tab.id };
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", `tab:${tab.id}`);
+      row.classList.add("dragging");
+    });
+
+    row.addEventListener("dragend", () => {
+      resetDragState();
+    });
+
+    row.addEventListener("dragover", (e) => {
+      if (!dragState) return;
+      if (dragState.type === "tab" && dragState.id !== tab.id) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.dataTransfer.dropEffect = "move";
+        clearDropIndicators();
+        const rect = row.getBoundingClientRect();
+        const pos = e.clientY - rect.top < rect.height / 2 ? "before" : "after";
+        row.classList.add(pos === "before" ? "drop-before" : "drop-after");
+      } else if (dragState.type === "group" && !inGroup) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.dataTransfer.dropEffect = "move";
+        clearDropIndicators();
+        const rect = row.getBoundingClientRect();
+        const pos = e.clientY - rect.top < rect.height / 2 ? "before" : "after";
+        row.classList.add(pos === "before" ? "drop-before" : "drop-after");
+      }
+    });
+
+    row.addEventListener("drop", async (e) => {
+      if (!dragState) return;
+      const currentDrag = { ...dragState };
+      if (currentDrag.type === "tab" && currentDrag.id !== tab.id) {
+        e.preventDefault();
+        e.stopPropagation();
+        const rect = row.getBoundingClientRect();
+        const position = e.clientY - rect.top < rect.height / 2 ? "before" : "after";
+        resetDragState();
+        await sendMessage({
+          type: "MOVE_TAB",
+          mode: "relative-to-tab",
+          tabId: currentDrag.id,
+          targetTabId: tab.id,
+          position
+        });
+        refreshState();
+      } else if (currentDrag.type === "group" && !inGroup) {
+        e.preventDefault();
+        e.stopPropagation();
+        const rect = row.getBoundingClientRect();
+        const position = e.clientY - rect.top < rect.height / 2 ? "before" : "after";
+        resetDragState();
+        await sendMessage({
+          type: "MOVE_GROUP",
+          mode: "relative-to-tab",
+          groupId: currentDrag.id,
+          targetTabId: tab.id,
+          position
+        });
+        refreshState();
+      }
+    });
+
+    row.appendChild(createFaviconEl(tab.favIconUrl));
+
+    const titleEl = document.createElement("span");
+    titleEl.className = "tab-title";
+    titleEl.textContent = tab.title;
+    row.appendChild(titleEl);
+
+    const actions = document.createElement("div");
+    actions.className = "tab-actions";
+
+    if (tab.audible || tab.muted) {
+      const muteBtn = document.createElement("button");
+      muteBtn.className = "tab-mini-btn always-show";
+      muteBtn.title = tab.muted ? "取消静音" : "静音";
+      muteBtn.innerHTML = tab.muted ? ICONS.muted : ICONS.volume;
+      muteBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        sendMessage({ type: "TOGGLE_MUTE_TAB", tabId: tab.id });
+      });
+      actions.appendChild(muteBtn);
+    }
+
+    if (inGroup) {
+      const ungroupBtn = document.createElement("button");
+      ungroupBtn.className = "tab-mini-btn";
+      ungroupBtn.title = "移出分组";
+      ungroupBtn.innerHTML = ICONS.ungroup;
+      ungroupBtn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        await sendMessage({ type: "UNGROUP_TAB", tabId: tab.id });
+        refreshState();
+      });
+      actions.appendChild(ungroupBtn);
+    } else {
+      const groupBtn = document.createElement("button");
+      groupBtn.className = "tab-mini-btn";
+      groupBtn.title = "加入分组";
+      groupBtn.innerHTML = ICONS.folder;
+      groupBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        groupPickerTabId = groupPickerTabId === tab.id ? null : tab.id;
+        editingGroupId = null;
+        render();
+      });
+      actions.appendChild(groupBtn);
+    }
+
+    const closeBtn = document.createElement("button");
+    closeBtn.className = "tab-mini-btn";
+    closeBtn.title = "关闭标签页";
+    closeBtn.innerHTML = ICONS.close;
+    closeBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      sendMessage({ type: "CLOSE_TAB", tabId: tab.id });
+    });
+    actions.appendChild(closeBtn);
+
+    row.appendChild(actions);
+
+    row.addEventListener("click", () => {
+      if (!tab.active) {
+        sendMessage({ type: "SWITCH_TAB", tabId: tab.id });
+      }
+    });
+    row.addEventListener("auxclick", (e) => {
+      if (e.button === 1) {
+        e.preventDefault();
+        sendMessage({ type: "CLOSE_TAB", tabId: tab.id });
+      }
+    });
+
+    container.appendChild(row);
+
+    // Inline group picker for ungrouped tab
+    if (!inGroup && groupPickerTabId === tab.id) {
+      const picker = document.createElement("div");
+      picker.className = "group-picker";
+
+      const existingGroups = Object.values(state.groups || {});
+      for (const g of existingGroups) {
+        const theme = GROUP_COLORS[g.color] || GROUP_COLORS.grey;
+        const opt = document.createElement("button");
+        opt.className = "picker-option";
+        opt.innerHTML = `<span class="group-dot" style="background:${theme.dot}"></span><span></span>`;
+        opt.lastElementChild.textContent = g.title || "未命名分组";
+        opt.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          groupPickerTabId = null;
+          await sendMessage({ type: "ADD_TAB_TO_GROUP", tabId: tab.id, groupId: g.id });
+          refreshState();
+        });
+        picker.appendChild(opt);
+      }
+
+      const createOpt = document.createElement("button");
+      createOpt.className = "picker-option";
+      createOpt.innerHTML = `<span style="display:inline-flex;width:12px;height:12px;">${ICONS.plus}</span><span>新建分组并加入</span>`;
+      createOpt.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        groupPickerTabId = null;
+        const res = await sendMessage({ type: "CREATE_GROUP", tabId: tab.id, title: "" });
+        if (res?.ok && typeof res.groupId === "number") {
+          editingGroupId = res.groupId;
+        }
+        await refreshState();
+      });
+      picker.appendChild(createOpt);
+
+      container.appendChild(picker);
+    }
+
+    return container;
+  }
+
+  function buildGroupBlock(group, groupTabs) {
+    const theme = GROUP_COLORS[group.color] || GROUP_COLORS.grey;
+    const block = document.createElement("div");
+    block.className = "group-block";
+    block.style.background = theme.bg;
+    block.style.borderColor = theme.border;
+
+    const header = document.createElement("div");
+    header.className = "group-header";
+    header.draggable = editingGroupId !== group.id;
+
+    header.addEventListener("dragstart", (e) => {
+      if (editingGroupId === group.id || e.target.closest("button, input")) {
+        e.preventDefault();
+        return;
+      }
+      dragState = { type: "group", id: group.id };
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", `group:${group.id}`);
+      block.classList.add("dragging");
+    });
+
+    header.addEventListener("dragend", () => {
+      resetDragState();
+    });
+
+    // Dropping a tab onto group header (before / into / after)
+    header.addEventListener("dragover", (e) => {
+      if (!dragState) return;
+      if (dragState.type === "tab") {
+        e.preventDefault();
+        e.stopPropagation();
+        e.dataTransfer.dropEffect = "move";
+        clearDropIndicators();
+        const rect = header.getBoundingClientRect();
+        const ratio = (e.clientY - rect.top) / rect.height;
+        if (ratio < 0.25) {
+          block.classList.add("drop-before");
+        } else if (group.collapsed && ratio > 0.75) {
+          block.classList.add("drop-after");
+        } else {
+          header.classList.add("drop-into");
+        }
+      }
+    });
+
+    header.addEventListener("drop", async (e) => {
+      if (!dragState || dragState.type !== "tab") return;
+      e.preventDefault();
+      e.stopPropagation();
+      const currentDrag = { ...dragState };
+      const rect = header.getBoundingClientRect();
+      const ratio = (e.clientY - rect.top) / rect.height;
+      resetDragState();
+
+      if (ratio < 0.25) {
+        await sendMessage({
+          type: "MOVE_TAB",
+          mode: "relative-to-group",
+          tabId: currentDrag.id,
+          targetGroupId: group.id,
+          position: "before"
+        });
+      } else if (group.collapsed && ratio > 0.75) {
+        await sendMessage({
+          type: "MOVE_TAB",
+          mode: "relative-to-group",
+          tabId: currentDrag.id,
+          targetGroupId: group.id,
+          position: "after"
+        });
+      } else {
+        await sendMessage({
+          type: "MOVE_TAB",
+          mode: "into-group",
+          tabId: currentDrag.id,
+          targetGroupId: group.id
+        });
+      }
+      refreshState();
+    });
+
+    // Dropping a dragged group before/after this group block
+    block.addEventListener("dragover", (e) => {
+      if (!dragState || dragState.type !== "group" || dragState.id === group.id) return;
+      e.preventDefault();
+      e.stopPropagation();
+      e.dataTransfer.dropEffect = "move";
+      clearDropIndicators();
+      const rect = block.getBoundingClientRect();
+      const pos = e.clientY - rect.top < rect.height / 2 ? "before" : "after";
+      block.classList.add(pos === "before" ? "drop-before" : "drop-after");
+    });
+
+    block.addEventListener("drop", async (e) => {
+      if (!dragState || dragState.type !== "group" || dragState.id === group.id) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const currentDrag = { ...dragState };
+      const rect = block.getBoundingClientRect();
+      const position = e.clientY - rect.top < rect.height / 2 ? "before" : "after";
+      resetDragState();
+      await sendMessage({
+        type: "MOVE_GROUP",
+        mode: "relative-to-group",
+        groupId: currentDrag.id,
+        targetGroupId: group.id,
+        position
+      });
+      refreshState();
+    });
+
+    const chevron = document.createElement("span");
+    chevron.className = "group-chevron" + (group.collapsed ? "" : " expanded");
+    chevron.innerHTML = ICONS.chevron;
+    header.appendChild(chevron);
+
+    const dot = document.createElement("span");
+    dot.className = "group-dot";
+    dot.style.background = theme.dot;
+    header.appendChild(dot);
+
+    const titleEl = document.createElement("span");
+    titleEl.className = "group-title";
+    titleEl.textContent = group.title || "未命名分组";
+    header.appendChild(titleEl);
+
+    const countEl = document.createElement("span");
+    countEl.className = "group-count";
+    countEl.textContent = String(groupTabs.length);
+    header.appendChild(countEl);
+
+    const actions = document.createElement("div");
+    actions.className = "group-actions";
+
+    const addTabBtn = document.createElement("button");
+    addTabBtn.className = "tab-mini-btn";
+    addTabBtn.title = "在此分组中新建标签";
+    addTabBtn.innerHTML = ICONS.plus;
+    addTabBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      sendMessage({ type: "NEW_TAB", groupId: group.id });
+    });
+    actions.appendChild(addTabBtn);
+
+    const editBtn = document.createElement("button");
+    editBtn.className = "tab-mini-btn";
+    editBtn.title = "编辑分组名称与颜色";
+    editBtn.innerHTML = ICONS.edit;
+    editBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      groupPickerTabId = null;
+      editingGroupId = editingGroupId === group.id ? null : group.id;
+      render();
+    });
+    actions.appendChild(editBtn);
+
+    const ungroupAllBtn = document.createElement("button");
+    ungroupAllBtn.className = "tab-mini-btn";
+    ungroupAllBtn.title = "解散分组（保留标签）";
+    ungroupAllBtn.innerHTML = ICONS.ungroup;
+    ungroupAllBtn.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      if (editingGroupId === group.id) editingGroupId = null;
+      await sendMessage({ type: "UNGROUP_ALL_IN_GROUP", groupId: group.id });
+      showToast("已解散分组");
+      refreshState();
+    });
+    actions.appendChild(ungroupAllBtn);
+
+    header.appendChild(actions);
+
+    header.addEventListener("click", async () => {
+      await sendMessage({ type: "TOGGLE_GROUP_COLLAPSE", groupId: group.id });
+      refreshState();
+    });
+
+    block.appendChild(header);
+
+    // Inline editor for group title & color
+    if (editingGroupId === group.id) {
+      const editor = document.createElement("div");
+      editor.className = "group-editor";
+
+      const input = document.createElement("input");
+      input.type = "text";
+      input.className = "group-editor-input";
+      input.placeholder = "输入分组名称，按 Enter 保存";
+      input.value = group.title || "";
+
+      input.addEventListener("focus", () => {
+        isInputFocused = true;
+      });
+      input.addEventListener("blur", () => {
+        isInputFocused = false;
+      });
+      input.addEventListener("keydown", async (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          const newTitle = input.value.trim();
+          editingGroupId = null;
+          await sendMessage({ type: "UPDATE_GROUP", groupId: group.id, title: newTitle });
+          refreshState();
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          editingGroupId = null;
+          render();
+        }
+      });
+
+      const palette = document.createElement("div");
+      palette.className = "color-palette";
+      for (const colorKey of COLOR_KEYS) {
+        const swatch = document.createElement("button");
+        swatch.className = "color-swatch" + (group.color === colorKey ? " selected" : "");
+        swatch.style.background = GROUP_COLORS[colorKey].dot;
+        swatch.title = colorKey;
+        swatch.addEventListener("mousedown", (e) => e.preventDefault());
+        swatch.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          await sendMessage({
+            type: "UPDATE_GROUP",
+            groupId: group.id,
+            title: input.value.trim(),
+            color: colorKey
+          });
+          refreshState();
+        });
+        palette.appendChild(swatch);
+      }
+
+      editor.appendChild(input);
+      editor.appendChild(palette);
+      block.appendChild(editor);
+
+      requestAnimationFrame(() => {
+        input.focus();
+        input.select();
+      });
+    }
+
+    const children = document.createElement("div");
+    children.className = "group-children" + (group.collapsed ? " collapsed" : "");
+    children.style.borderLeftColor = theme.border;
+
+    for (const tab of groupTabs) {
+      children.appendChild(buildTabRow(tab, true));
+    }
+
+    block.appendChild(children);
+    return block;
+  }
+
+  function render() {
+    const { tabs, groups = {}, isBookmarked, isFullscreen, settings } = state;
+
+    els.btnPin.classList.toggle("active", Boolean(settings.pinned));
+    els.btnFullscreen.classList.toggle("active", Boolean(isFullscreen));
+    els.btnBookmark.classList.toggle("bookmarked", Boolean(isBookmarked));
+    els.btnBookmark.innerHTML = isBookmarked ? ICONS.starFilled : ICONS.star;
+    els.fullscreenOnlySwitch.classList.toggle("on", Boolean(settings.fullscreenOnly));
+
+    if (!isInputFocused) {
+      els.urlInput.value = formatDisplayUrl(window.location.href);
+    }
+
+    const pinnedTabs = tabs.filter((t) => t.pinned);
+    const normalTabs = tabs.filter((t) => !t.pinned);
+
+    // Render pinned tabs
+    els.pinnedGrid.innerHTML = "";
+    els.pinnedGrid.classList.toggle("has-items", pinnedTabs.length > 0);
+    for (const tab of pinnedTabs) {
+      const tile = document.createElement("div");
+      tile.className = "pinned-tile" + (tab.active ? " active" : "");
+      tile.title = tab.title;
+      tile.draggable = true;
+      tile.appendChild(createFaviconEl(tab.favIconUrl));
+
+      tile.addEventListener("dragstart", (e) => {
+        dragState = { type: "pinned", id: tab.id };
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", `pinned:${tab.id}`);
+        tile.classList.add("dragging");
+      });
+      tile.addEventListener("dragend", () => resetDragState());
+      tile.addEventListener("dragover", (e) => {
+        if (!dragState || dragState.type !== "pinned" || dragState.id === tab.id) return;
+        e.preventDefault();
+        e.stopPropagation();
+        e.dataTransfer.dropEffect = "move";
+        clearDropIndicators();
+        const rect = tile.getBoundingClientRect();
+        const pos = e.clientX - rect.left < rect.width / 2 ? "before" : "after";
+        tile.classList.add(pos === "before" ? "drop-left" : "drop-right");
+      });
+      tile.addEventListener("drop", async (e) => {
+        if (!dragState || dragState.type !== "pinned" || dragState.id === tab.id) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const currentDrag = { ...dragState };
+        const rect = tile.getBoundingClientRect();
+        const position = e.clientX - rect.left < rect.width / 2 ? "before" : "after";
+        resetDragState();
+        await sendMessage({
+          type: "MOVE_TAB",
+          mode: "relative-to-tab",
+          tabId: currentDrag.id,
+          targetTabId: tab.id,
+          position
+        });
+        refreshState();
+      });
+
+      tile.addEventListener("click", () => {
+        sendMessage({ type: "SWITCH_TAB", tabId: tab.id });
+      });
+      tile.addEventListener("auxclick", (e) => {
+        if (e.button === 1) {
+          e.preventDefault();
+          sendMessage({ type: "CLOSE_TAB", tabId: tab.id });
+        }
+      });
+      els.pinnedGrid.appendChild(tile);
+    }
+
+    // Render groups & ungrouped tabs preserving Chrome's natural tab order
+    els.tabsList.innerHTML = "";
+    let i = 0;
+    while (i < normalTabs.length) {
+      const current = normalTabs[i];
+      if (current.groupId !== undefined && current.groupId !== -1 && groups[current.groupId]) {
+        const gid = current.groupId;
+        const groupedTabs = [];
+        while (i < normalTabs.length && normalTabs[i].groupId === gid) {
+          groupedTabs.push(normalTabs[i]);
+          i += 1;
+        }
+        els.tabsList.appendChild(buildGroupBlock(groups[gid], groupedTabs));
+      } else {
+        els.tabsList.appendChild(buildTabRow(current, false));
+        i += 1;
+      }
+    }
+
+    const groupCount = Object.keys(groups).length;
+    els.tabCount.textContent =
+      groupCount > 0 ? `${tabs.length} 个标签 · ${groupCount} 个分组` : `${tabs.length} 个标签`;
+    updateTriggerState();
+  }
+
+  async function refreshState() {
+    const res = await sendMessage({ type: "GET_STATE" });
+    if (res?.ok && res.data) {
+      state = res.data;
+      if (editingGroupId !== null && !state.groups?.[editingGroupId]) {
+        editingGroupId = null;
+      }
+      render();
+      if (state.settings.pinned && isTriggerAllowed()) {
+        openSidebar(false);
+      }
+    }
+  }
+
+  function openSidebar(shouldRefresh = true) {
+    clearTimeout(closeTimer);
+    if (!isOpen) {
+      isOpen = true;
+      els.sidebar.classList.add("open");
+    }
+    if (shouldRefresh) {
+      refreshState();
+    }
+  }
+
+  function closeSidebar(force = false) {
+    clearTimeout(openTimer);
+    if (!force && (state.settings.pinned || isInteracting())) return;
+    isOpen = false;
+    editingGroupId = null;
+    groupPickerTabId = null;
+    els.sidebar.classList.remove("open");
+    hideSuggestions();
+  }
+
+  function scheduleOpen(delay = 20) {
+    if (!isTriggerAllowed()) return;
+    clearTimeout(closeTimer);
+    clearTimeout(openTimer);
+    openTimer = setTimeout(() => openSidebar(true), delay);
+  }
+
+  function scheduleClose(delay = 240) {
+    if (state.settings.pinned || isInteracting()) return;
+    clearTimeout(openTimer);
+    clearTimeout(closeTimer);
+    closeTimer = setTimeout(() => closeSidebar(false), delay);
+  }
+
+  // Suggestions
+  function hideSuggestions() {
+    suggestions = [];
+    selectedSuggestionIdx = -1;
+    els.suggestions.classList.remove("visible");
+    els.suggestions.innerHTML = "";
+  }
+
+  function renderSuggestions() {
+    if (!suggestions.length) {
+      els.suggestions.classList.remove("visible");
+      els.suggestions.innerHTML = "";
+      return;
+    }
+    els.suggestions.innerHTML = "";
+    suggestions.forEach((item, idx) => {
+      const div = document.createElement("div");
+      div.className = "suggest-item" + (idx === selectedSuggestionIdx ? " selected" : "");
+
+      const titleRow = document.createElement("div");
+      titleRow.className = "suggest-title";
+
+      const badge = document.createElement("span");
+      badge.className = "suggest-badge";
+      badge.textContent = item.source === "tab" ? "标签" : item.source === "bookmark" ? "书签" : "历史";
+      titleRow.appendChild(badge);
+
+      const textSpan = document.createElement("span");
+      textSpan.textContent = item.title;
+      titleRow.appendChild(textSpan);
+
+      const urlRow = document.createElement("div");
+      urlRow.className = "suggest-url";
+      urlRow.textContent = item.url;
+
+      div.appendChild(titleRow);
+      div.appendChild(urlRow);
+
+      div.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        if (item.source === "tab" && typeof item.tabId === "number") {
+          sendMessage({ type: "SWITCH_TAB", tabId: item.tabId });
+        } else {
+          sendMessage({ type: "NAVIGATE", input: item.url, newTab: e.metaKey || e.ctrlKey });
+        }
+        els.urlInput.blur();
+        closeSidebar(false);
+      });
+
+      els.suggestions.appendChild(div);
+    });
+    els.suggestions.classList.add("visible");
+  }
+
+  async function updateSuggestions(query) {
+    const q = (query || "").trim().toLowerCase();
+    if (!q) {
+      hideSuggestions();
+      return;
+    }
+
+    const matchedTabs = state.tabs
+      .filter((t) => (t.title || "").toLowerCase().includes(q) || (t.url || "").toLowerCase().includes(q))
+      .slice(0, 3)
+      .map((t) => ({
+        title: t.title,
+        url: t.url,
+        source: "tab",
+        tabId: t.id
+      }));
+
+    const res = await sendMessage({ type: "SEARCH_SUGGESTIONS", query: q });
+    const remoteItems = res?.ok && Array.isArray(res.items) ? res.items : [];
+
+    const seen = new Set(matchedTabs.map((t) => t.url));
+    const merged = [...matchedTabs];
+    for (const item of remoteItems) {
+      if (!seen.has(item.url)) {
+        seen.add(item.url);
+        merged.push(item);
+      }
+      if (merged.length >= 8) break;
+    }
+
+    suggestions = merged;
+    selectedSuggestionIdx = -1;
+    renderSuggestions();
+  }
+
+  // Edge hover triggers
+  els.triggerZone.addEventListener("mouseenter", () => scheduleOpen(20));
+  els.triggerZone.addEventListener("mouseleave", (e) => {
+    if (e.clientX > 12) {
+      clearTimeout(openTimer);
+    }
+  });
+
+  window.addEventListener(
+    "mousemove",
+    (e) => {
+      if (!isOpen && e.clientX <= 8 && isTriggerAllowed()) {
+        scheduleOpen(15);
+      }
+    },
+    { passive: true }
+  );
+
+  document.documentElement.addEventListener("mouseleave", (e) => {
+    if (!isOpen && e.clientX <= 4 && e.clientY >= 0 && e.clientY <= window.innerHeight && isTriggerAllowed()) {
+      openSidebar(true);
+    }
+  });
+
+  els.sidebar.addEventListener("mouseenter", () => {
+    isPointerOverSidebar = true;
+    clearTimeout(closeTimer);
+  });
+  els.sidebar.addEventListener("mouseleave", (e) => {
+    isPointerOverSidebar = false;
+    // Keep open if cursor just grazed the 8px left screen edge margin
+    if (e.clientX <= 8 && e.clientY >= 8 && e.clientY <= window.innerHeight - 8) return;
+    closeSidebar(false);
+  });
+
+  // Dropping onto empty space at bottom of tabsList moves item to end (ungrouped)
+  els.tabsList.addEventListener("dragover", (e) => {
+    if (!dragState || (dragState.type !== "tab" && dragState.type !== "group")) return;
+    if (e.target !== els.tabsList) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+    clearDropIndicators();
+    els.tabsList.classList.add("drop-after");
+  });
+
+  els.tabsList.addEventListener("drop", async (e) => {
+    if (!dragState || (dragState.type !== "tab" && dragState.type !== "group")) return;
+    if (e.target !== els.tabsList) return;
+    e.preventDefault();
+    const currentDrag = { ...dragState };
+    resetDragState();
+    if (currentDrag.type === "tab") {
+      await sendMessage({ type: "MOVE_TAB", mode: "to-end", tabId: currentDrag.id });
+    } else if (currentDrag.type === "group") {
+      await sendMessage({ type: "MOVE_GROUP", mode: "to-end", groupId: currentDrag.id });
+    }
+    refreshState();
+  });
+
+  document.addEventListener(
+    "mousedown",
+    (e) => {
+      if (isOpen && !state.settings.pinned && e.target !== host) {
+        closeSidebar(true);
+      }
+    },
+    true
+  );
+
+  // Topbar actions
+  els.btnBack.addEventListener("click", () => sendMessage({ type: "GO_BACK" }));
+  els.btnForward.addEventListener("click", () => sendMessage({ type: "GO_FORWARD" }));
+  els.btnReload.addEventListener("click", (e) => sendMessage({ type: "RELOAD", bypassCache: e.shiftKey }));
+
+  els.btnCopyUrl.addEventListener("mousedown", (e) => {
+    e.preventDefault();
+  });
+  els.btnCopyUrl.addEventListener("click", async (e) => {
+    e.stopPropagation();
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      els.btnCopyUrl.innerHTML = ICONS.check;
+      showToast("已复制当前网址");
+      setTimeout(() => {
+        els.btnCopyUrl.innerHTML = ICONS.link;
+      }, 1200);
+    } catch {
+      showToast("复制失败");
+    }
+  });
+
+  els.btnBookmark.addEventListener("click", async () => {
+    const res = await sendMessage({ type: "TOGGLE_BOOKMARK" });
+    if (res?.ok) {
+      state.isBookmarked = Boolean(res.isBookmarked);
+      render();
+      showToast(state.isBookmarked ? "已添加到书签" : "已移除书签");
+    }
+  });
+
+  els.btnFullscreen.addEventListener("click", async () => {
+    const res = await sendMessage({ type: "TOGGLE_FULLSCREEN" });
+    if (res?.ok) {
+      state.isFullscreen = Boolean(res.isFullscreen);
+      render();
+    }
+  });
+
+  els.btnPin.addEventListener("click", async () => {
+    const nextPinned = !state.settings.pinned;
+    state.settings.pinned = nextPinned;
+    render();
+    await sendMessage({ type: "UPDATE_SETTINGS", patch: { pinned: nextPinned } });
+    showToast(nextPinned ? "已固定侧边栏" : "已恢复自动隐藏");
+  });
+
+  els.btnNewTab.addEventListener("click", () => {
+    sendMessage({ type: "NEW_TAB" });
+  });
+
+  els.btnNewGroup.addEventListener("click", async () => {
+    groupPickerTabId = null;
+    const res = await sendMessage({ type: "CREATE_GROUP", title: "" });
+    if (res?.ok && typeof res.groupId === "number") {
+      editingGroupId = res.groupId;
+      await refreshState();
+    } else {
+      showToast("创建分组失败");
+    }
+  });
+
+  els.btnAutoGroup.addEventListener("click", async () => {
+    const res = await sendMessage({ type: "AUTO_GROUP_BY_DOMAIN" });
+    if (res?.ok) {
+      if (res.groupedCount > 0) {
+        showToast(`已自动整理 ${res.groupedCount} 个标签`);
+      } else {
+        showToast("暂无相同域名的多个未分组标签");
+      }
+      refreshState();
+    }
+  });
+
+  els.fullscreenOnlyToggle.addEventListener("click", async (e) => {
+    e.preventDefault();
+    const nextVal = !state.settings.fullscreenOnly;
+    state.settings.fullscreenOnly = nextVal;
+    render();
+    await sendMessage({ type: "UPDATE_SETTINGS", patch: { fullscreenOnly: nextVal } });
+    showToast(nextVal ? "已设为仅全屏显示" : "所有窗口模式均可呼出");
+  });
+
+  // URL Input interactions
+  els.urlInput.addEventListener("focus", () => {
+    isInputFocused = true;
+    els.urlBox.classList.add("focused");
+    els.urlInput.value = window.location.href;
+    els.urlInput.select();
+  });
+
+  els.urlInput.addEventListener("blur", () => {
+    isInputFocused = false;
+    els.urlBox.classList.remove("focused");
+    els.urlInput.value = formatDisplayUrl(window.location.href);
+    setTimeout(() => {
+      if (!isInputFocused) {
+        hideSuggestions();
+        if (!isPointerOverSidebar && !state.settings.pinned && !isInteracting()) {
+          closeSidebar(false);
+        }
+      }
+    }, 100);
+  });
+
+  els.urlInput.addEventListener("input", () => {
+    clearTimeout(suggestTimer);
+    const val = els.urlInput.value;
+    suggestTimer = setTimeout(() => updateSuggestions(val), 100);
+  });
+
+  els.urlInput.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" && suggestions.length) {
+      e.preventDefault();
+      selectedSuggestionIdx = (selectedSuggestionIdx + 1) % suggestions.length;
+      renderSuggestions();
+      return;
+    }
+    if (e.key === "ArrowUp" && suggestions.length) {
+      e.preventDefault();
+      selectedSuggestionIdx = (selectedSuggestionIdx - 1 + suggestions.length) % suggestions.length;
+      renderSuggestions();
+      return;
+    }
+    if (e.key === "Enter") {
+      e.preventDefault();
+      const openInNewTab = e.metaKey || e.ctrlKey || e.shiftKey;
+      if (selectedSuggestionIdx >= 0 && suggestions[selectedSuggestionIdx]) {
+        const chosen = suggestions[selectedSuggestionIdx];
+        if (chosen.source === "tab" && typeof chosen.tabId === "number" && !openInNewTab) {
+          sendMessage({ type: "SWITCH_TAB", tabId: chosen.tabId });
+        } else {
+          sendMessage({ type: "NAVIGATE", input: chosen.url, newTab: openInNewTab });
+        }
+      } else {
+        const val = els.urlInput.value.trim();
+        if (val) {
+          sendMessage({ type: "NAVIGATE", input: val, newTab: openInNewTab });
+        }
+      }
+      els.urlInput.blur();
+      closeSidebar(false);
+      return;
+    }
+    if (e.key === "Escape") {
+      e.preventDefault();
+      els.urlInput.blur();
+      closeSidebar(true);
+    }
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && isOpen && !isInputFocused) {
+      if (editingGroupId !== null || groupPickerTabId !== null) {
+        editingGroupId = null;
+        groupPickerTabId = null;
+        render();
+      } else {
+        closeSidebar(true);
+      }
+    }
+  });
+
+  document.addEventListener("fullscreenchange", () => {
+    updateTriggerState();
+  });
+
+  chrome.runtime.onMessage.addListener((message) => {
+    if (!message || !message.type) return;
+    if (message.type === "STATE_CHANGED") {
+      if (isOpen || state.settings.fullscreenOnly || state.settings.pinned) {
+        refreshState();
+      }
+    } else if (message.type === "SETTINGS_CHANGED" && message.settings) {
+      state.settings = message.settings;
+      render();
+      if (state.settings.pinned && isTriggerAllowed()) {
+        openSidebar(true);
+      } else if (!state.settings.pinned && isOpen && !isInteracting()) {
+        closeSidebar(false);
+      }
+    } else if (message.type === "TOGGLE_SIDEBAR") {
+      if (isOpen) {
+        closeSidebar(true);
+      } else {
+        openSidebar(true);
+      }
+    } else if (message.type === "FOCUS_URL_BAR") {
+      openSidebar(true);
+      setTimeout(() => {
+        els.urlInput.focus();
+      }, 60);
+    }
+  });
+
+  refreshState();
+})();
