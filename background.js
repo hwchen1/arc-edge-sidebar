@@ -90,9 +90,6 @@ async function getWindowStateForTab(senderTab) {
   const activeTab = tabs.find((t) => t.id === senderTab?.id) || tabs.find((t) => t.active);
   const winHeight = typeof win?.height === "number" ? win.height : 0;
   const tabHeight = typeof activeTab?.height === "number" ? activeTab.height : 0;
-  // Exact Chrome chrome-UI (tab strip + address bar) height in DIPs, unaffected by page zoom or notch
-  const toolbarHeight = winHeight > 0 && tabHeight > 0 ? Math.max(0, winHeight - tabHeight) : 999;
-  const isToolbarHidden = win?.state === "fullscreen" && toolbarHeight <= 16;
 
   return {
     tabs: tabs.map((t) => ({
@@ -110,8 +107,8 @@ async function getWindowStateForTab(senderTab) {
     groups: groupMap,
     activeTabId: senderTab?.id ?? tabs.find((t) => t.active)?.id ?? null,
     isFullscreen: win?.state === "fullscreen",
-    isToolbarHidden,
-    toolbarHeight,
+    winHeight,
+    tabHeight,
     windowState: win?.state || "normal",
     isBookmarked,
     settings

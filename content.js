@@ -51,7 +51,8 @@
     groups: {},
     activeTabId: null,
     isFullscreen: false,
-    isToolbarHidden: false,
+    winHeight: 0,
+    tabHeight: 0,
     isBookmarked: false,
     settings: {
       strictFullscreenOnly: true,
@@ -1047,8 +1048,15 @@
     if (fsEl) {
       return fsEl === document.documentElement || fsEl === document.body;
     }
-    // 2. Chrome window fullscreen with top tab/address toolbar completely hidden (win.height - tab.height <= 16)
-    return Boolean(state.isFullscreen && state.isToolbarHidden);
+    if (!state.isFullscreen) return false;
+    // 2. Compare Chrome's unzoomed DIP tab.height against screen.height:
+    //    - Complete toolbar-free fullscreen: missingHeight is 0..38px (notch only)
+    //    - Normal macOS fullscreen with visible Chrome toolbar: missingHeight is ~85..150px
+    const tabH = Number(state.tabHeight || 0);
+    const screenH = Number(window.screen?.height || 0);
+    if (tabH <= 0 || screenH <= 0) return false;
+    const missingHeight = screenH - tabH;
+    return missingHeight <= 48;
   }
 
   function isTriggerAllowed() {
