@@ -3,34 +3,22 @@
   if (window.__ARC_EDGE_SIDEBAR_MOUNTED__) return;
   window.__ARC_EDGE_SIDEBAR_MOUNTED__ = true;
 
-  // Official Chrome GM3 Tab Group palettes (unified soft capsule fill + matching text, no protruding chip)
-  const GROUP_COLORS_LIGHT = {
-    blue:   { dot: "#1a73e8", text: "#174ea6", bg: "rgba(26, 115, 232, 0.14)", border: "rgba(26, 115, 232, 0.28)" },
-    purple: { dot: "#9334e6", text: "#681da8", bg: "rgba(147, 52, 230, 0.13)", border: "rgba(147, 52, 230, 0.28)" },
-    pink:   { dot: "#e52592", text: "#9c166b", bg: "rgba(229, 37, 146, 0.13)", border: "rgba(229, 37, 146, 0.28)" },
-    red:    { dot: "#d93025", text: "#a50e0e", bg: "rgba(217, 48, 37, 0.13)",  border: "rgba(217, 48, 37, 0.28)" },
-    orange: { dot: "#e8710a", text: "#b06000", bg: "rgba(232, 113, 10, 0.14)", border: "rgba(232, 113, 10, 0.28)" },
-    yellow: { dot: "#f9ab00", text: "#8f5600", bg: "rgba(249, 171, 0, 0.18)",  border: "rgba(249, 171, 0, 0.36)" },
-    green:  { dot: "#1e8e3e", text: "#137333", bg: "rgba(30, 142, 62, 0.14)",  border: "rgba(30, 142, 62, 0.28)" },
-    cyan:   { dot: "#129eaf", text: "#007b83", bg: "rgba(18, 158, 175, 0.14)", border: "rgba(18, 158, 175, 0.28)" },
-    grey:   { dot: "#5f6368", text: "#3c4043", bg: "rgba(95, 99, 104, 0.13)",  border: "rgba(95, 99, 104, 0.26)" }
-  };
-
-  const GROUP_COLORS_DARK = {
-    blue:   { dot: "#8ab4f8", text: "#8ab4f8", bg: "rgba(138, 180, 248, 0.16)", border: "rgba(138, 180, 248, 0.30)" },
-    purple: { dot: "#c58af9", text: "#c58af9", bg: "rgba(197, 138, 249, 0.16)", border: "rgba(197, 138, 249, 0.30)" },
-    pink:   { dot: "#ff8bcb", text: "#ff8bcb", bg: "rgba(255, 139, 203, 0.16)", border: "rgba(255, 139, 203, 0.30)" },
-    red:    { dot: "#f28b82", text: "#f28b82", bg: "rgba(242, 139, 130, 0.16)", border: "rgba(242, 139, 130, 0.30)" },
-    orange: { dot: "#fcad70", text: "#fcad70", bg: "rgba(252, 173, 112, 0.16)", border: "rgba(252, 173, 112, 0.30)" },
-    yellow: { dot: "#fdd663", text: "#fdd663", bg: "rgba(253, 214, 99, 0.16)",  border: "rgba(253, 214, 99, 0.30)" },
-    green:  { dot: "#81c995", text: "#81c995", bg: "rgba(129, 201, 149, 0.16)", border: "rgba(129, 201, 149, 0.30)" },
-    cyan:   { dot: "#78d9ec", text: "#78d9ec", bg: "rgba(120, 217, 236, 0.16)", border: "rgba(120, 217, 236, 0.30)" },
-    grey:   { dot: "#bdc1c6", text: "#bdc1c6", bg: "rgba(189, 193, 198, 0.15)", border: "rgba(189, 193, 198, 0.28)" }
+  // Solid opaque rich Chrome Tab Group colors with crisp white text
+  const GROUP_COLORS_SOLID = {
+    blue:   { dot: "#1a73e8", bg: "#1967d2", border: "#1558b0", text: "#ffffff" },
+    purple: { dot: "#9334e6", bg: "#7b2cbf", border: "#64209e", text: "#ffffff" },
+    pink:   { dot: "#e52592", bg: "#c2185b", border: "#a0134b", text: "#ffffff" },
+    red:    { dot: "#d93025", bg: "#c5221f", border: "#a51b18", text: "#ffffff" },
+    orange: { dot: "#e8710a", bg: "#d56e0c", border: "#b35b08", text: "#ffffff" },
+    yellow: { dot: "#f9ab00", bg: "#b87900", border: "#996400", text: "#ffffff" },
+    green:  { dot: "#1e8e3e", bg: "#188038", border: "#13672c", text: "#ffffff" },
+    cyan:   { dot: "#129eaf", bg: "#007b83", border: "#006369", text: "#ffffff" },
+    grey:   { dot: "#5f6368", bg: "#4a4e54", border: "#3b3e43", text: "#ffffff" }
   };
 
   const darkSchemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
-  let GROUP_COLORS = darkSchemeQuery.matches ? GROUP_COLORS_DARK : GROUP_COLORS_LIGHT;
-  const COLOR_KEYS = Object.keys(GROUP_COLORS_LIGHT);
+  let GROUP_COLORS = GROUP_COLORS_SOLID;
+  const COLOR_KEYS = Object.keys(GROUP_COLORS_SOLID);
 
   const ICONS = {
     back: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg>`,
@@ -544,6 +532,40 @@
           padding: 4px;
           gap: 2px;
           flex-shrink: 0;
+          color: #ffffff;
+        }
+        .group-block .group-header:hover {
+          background: rgba(255, 255, 255, 0.14);
+        }
+        .group-block .group-count {
+          color: rgba(255, 255, 255, 0.92);
+          background: rgba(255, 255, 255, 0.18);
+        }
+        .group-block .group-children {
+          border-left-color: rgba(255, 255, 255, 0.32) !important;
+        }
+        .group-block .tab-item {
+          color: rgba(255, 255, 255, 0.92);
+        }
+        .group-block .tab-item:hover {
+          background: rgba(255, 255, 255, 0.16);
+          color: #ffffff;
+        }
+        .group-block .tab-item.active {
+          background: rgba(255, 255, 255, 0.26);
+          color: #ffffff;
+          box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+          font-weight: 600;
+        }
+        .group-block .tab-favicon {
+          color: rgba(255, 255, 255, 0.85);
+        }
+        .group-block .tab-mini-btn {
+          color: rgba(255, 255, 255, 0.86);
+        }
+        .group-block .tab-mini-btn:hover {
+          background: rgba(255, 255, 255, 0.22);
+          color: #ffffff;
         }
         .group-header {
           display: flex;
@@ -1517,7 +1539,7 @@
 
   function applyTheme() {
     const resolved = resolveThemeMode();
-    GROUP_COLORS = resolved === "dark" ? GROUP_COLORS_DARK : GROUP_COLORS_LIGHT;
+    GROUP_COLORS = GROUP_COLORS_SOLID;
     els.sidebar.setAttribute("data-theme", resolved);
 
     const pref = state.settings?.theme || "auto";
