@@ -5,27 +5,27 @@
 
   // Official Chrome GM3 Tab Group palettes (Light & Dark)
   const GROUP_COLORS_LIGHT = {
-    blue: { dot: "#1a73e8", bg: "rgba(26, 115, 232, 0.08)", border: "rgba(26, 115, 232, 0.24)" },
-    purple: { dot: "#9334e6", bg: "rgba(147, 52, 230, 0.08)", border: "rgba(147, 52, 230, 0.24)" },
-    pink: { dot: "#e52592", bg: "rgba(229, 37, 146, 0.08)", border: "rgba(229, 37, 146, 0.24)" },
-    red: { dot: "#d93025", bg: "rgba(217, 48, 37, 0.08)", border: "rgba(217, 48, 37, 0.24)" },
-    orange: { dot: "#e8710a", bg: "rgba(232, 113, 10, 0.08)", border: "rgba(232, 113, 10, 0.24)" },
-    yellow: { dot: "#f9ab00", bg: "rgba(249, 171, 0, 0.11)", border: "rgba(249, 171, 0, 0.30)" },
-    green: { dot: "#1e8e3e", bg: "rgba(30, 142, 62, 0.08)", border: "rgba(30, 142, 62, 0.24)" },
-    cyan: { dot: "#129eaf", bg: "rgba(18, 158, 175, 0.08)", border: "rgba(18, 158, 175, 0.24)" },
-    grey: { dot: "#5f6368", bg: "rgba(95, 99, 104, 0.08)", border: "rgba(95, 99, 104, 0.22)" }
+    blue:   { dot: "#1a73e8", chipText: "#ffffff", bg: "rgba(26, 115, 232, 0.07)", border: "rgba(26, 115, 232, 0.24)" },
+    purple: { dot: "#9334e6", chipText: "#ffffff", bg: "rgba(147, 52, 230, 0.07)", border: "rgba(147, 52, 230, 0.24)" },
+    pink:   { dot: "#e52592", chipText: "#ffffff", bg: "rgba(229, 37, 146, 0.07)", border: "rgba(229, 37, 146, 0.24)" },
+    red:    { dot: "#d93025", chipText: "#ffffff", bg: "rgba(217, 48, 37, 0.07)",  border: "rgba(217, 48, 37, 0.24)" },
+    orange: { dot: "#e8710a", chipText: "#ffffff", bg: "rgba(232, 113, 10, 0.07)", border: "rgba(232, 113, 10, 0.24)" },
+    yellow: { dot: "#f9ab00", chipText: "#202124", bg: "rgba(249, 171, 0, 0.10)",  border: "rgba(249, 171, 0, 0.30)" },
+    green:  { dot: "#1e8e3e", chipText: "#ffffff", bg: "rgba(30, 142, 62, 0.07)",  border: "rgba(30, 142, 62, 0.24)" },
+    cyan:   { dot: "#129eaf", chipText: "#ffffff", bg: "rgba(18, 158, 175, 0.07)", border: "rgba(18, 158, 175, 0.24)" },
+    grey:   { dot: "#5f6368", chipText: "#ffffff", bg: "rgba(95, 99, 104, 0.07)",  border: "rgba(95, 99, 104, 0.22)" }
   };
 
   const GROUP_COLORS_DARK = {
-    blue: { dot: "#8ab4f8", bg: "rgba(138, 180, 248, 0.12)", border: "rgba(138, 180, 248, 0.30)" },
-    purple: { dot: "#c58af9", bg: "rgba(197, 138, 249, 0.12)", border: "rgba(197, 138, 249, 0.30)" },
-    pink: { dot: "#ff8bcb", bg: "rgba(255, 139, 203, 0.12)", border: "rgba(255, 139, 203, 0.30)" },
-    red: { dot: "#f28b82", bg: "rgba(242, 139, 130, 0.12)", border: "rgba(242, 139, 130, 0.30)" },
-    orange: { dot: "#fcad70", bg: "rgba(252, 173, 112, 0.12)", border: "rgba(252, 173, 112, 0.30)" },
-    yellow: { dot: "#fdd663", bg: "rgba(253, 214, 99, 0.11)", border: "rgba(253, 214, 99, 0.28)" },
-    green: { dot: "#81c995", bg: "rgba(129, 201, 149, 0.12)", border: "rgba(129, 201, 149, 0.30)" },
-    cyan: { dot: "#78d9ec", bg: "rgba(120, 217, 236, 0.12)", border: "rgba(120, 217, 236, 0.30)" },
-    grey: { dot: "#bdc1c6", bg: "rgba(189, 193, 198, 0.11)", border: "rgba(189, 193, 198, 0.26)" }
+    blue:   { dot: "#8ab4f8", chipText: "#202124", bg: "rgba(138, 180, 248, 0.11)", border: "rgba(138, 180, 248, 0.30)" },
+    purple: { dot: "#c58af9", chipText: "#202124", bg: "rgba(197, 138, 249, 0.11)", border: "rgba(197, 138, 249, 0.30)" },
+    pink:   { dot: "#ff8bcb", chipText: "#202124", bg: "rgba(255, 139, 203, 0.11)", border: "rgba(255, 139, 203, 0.30)" },
+    red:    { dot: "#f28b82", chipText: "#202124", bg: "rgba(242, 139, 130, 0.11)", border: "rgba(242, 139, 130, 0.30)" },
+    orange: { dot: "#fcad70", chipText: "#202124", bg: "rgba(252, 173, 112, 0.11)", border: "rgba(252, 173, 112, 0.30)" },
+    yellow: { dot: "#fdd663", chipText: "#202124", bg: "rgba(253, 214, 99, 0.10)",  border: "rgba(253, 214, 99, 0.28)" },
+    green:  { dot: "#81c995", chipText: "#202124", bg: "rgba(129, 201, 149, 0.11)", border: "rgba(129, 201, 149, 0.30)" },
+    cyan:   { dot: "#78d9ec", chipText: "#202124", bg: "rgba(120, 217, 236, 0.11)", border: "rgba(120, 217, 236, 0.30)" },
+    grey:   { dot: "#bdc1c6", chipText: "#202124", bg: "rgba(189, 193, 198, 0.10)", border: "rgba(189, 193, 198, 0.26)" }
   };
 
   const darkSchemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
@@ -569,21 +569,26 @@
           width: 12px;
           height: 12px;
         }
-        .group-dot {
-          width: 8px;
-          height: 8px;
-          border-radius: 50%;
-          flex-shrink: 0;
-        }
-        .group-title {
+        .group-title-wrap {
           flex: 1;
           min-width: 0;
-          font-size: 12px;
+          display: flex;
+          align-items: center;
+        }
+        .group-chip {
+          display: inline-flex;
+          align-items: center;
+          max-width: 100%;
+          height: 22px;
+          padding: 0 9px;
+          border-radius: 999px;
+          font-size: 11.5px;
           font-weight: 600;
-          color: var(--text-primary);
+          line-height: 1;
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
+          letter-spacing: 0.1px;
         }
         .group-count {
           font-size: 10.5px;
@@ -1095,13 +1100,7 @@
           targetTabId: tab.id,
           position
         });
-        // React to live Light/Dark theme switches
-  darkSchemeQuery.addEventListener("change", (e) => {
-    GROUP_COLORS = e.matches ? GROUP_COLORS_DARK : GROUP_COLORS_LIGHT;
-    render();
-  });
-
-  refreshState();
+        refreshState();
       } else if (currentDrag.type === "group" && !inGroup) {
         e.preventDefault();
         e.stopPropagation();
@@ -1115,13 +1114,7 @@
           targetTabId: tab.id,
           position
         });
-        // React to live Light/Dark theme switches
-  darkSchemeQuery.addEventListener("change", (e) => {
-    GROUP_COLORS = e.matches ? GROUP_COLORS_DARK : GROUP_COLORS_LIGHT;
-    render();
-  });
-
-  refreshState();
+        refreshState();
       }
     });
 
@@ -1155,13 +1148,7 @@
       ungroupBtn.addEventListener("click", async (e) => {
         e.stopPropagation();
         await sendMessage({ type: "UNGROUP_TAB", tabId: tab.id });
-        // React to live Light/Dark theme switches
-  darkSchemeQuery.addEventListener("change", (e) => {
-    GROUP_COLORS = e.matches ? GROUP_COLORS_DARK : GROUP_COLORS_LIGHT;
-    render();
-  });
-
-  refreshState();
+        refreshState();
       });
       actions.appendChild(ungroupBtn);
     } else {
@@ -1214,19 +1201,16 @@
         const theme = GROUP_COLORS[g.color] || GROUP_COLORS.grey;
         const opt = document.createElement("button");
         opt.className = "picker-option";
-        opt.innerHTML = `<span class="group-dot" style="background:${theme.dot}"></span><span></span>`;
-        opt.lastElementChild.textContent = g.title || "未命名分组";
+        opt.innerHTML = `<span class="group-chip"></span>`;
+        const optChip = opt.firstElementChild;
+        optChip.style.background = theme.dot;
+        optChip.style.color = theme.chipText;
+        optChip.textContent = g.title || "未命名分组";
         opt.addEventListener("click", async (e) => {
           e.stopPropagation();
           groupPickerTabId = null;
           await sendMessage({ type: "ADD_TAB_TO_GROUP", tabId: tab.id, groupId: g.id });
-          // React to live Light/Dark theme switches
-  darkSchemeQuery.addEventListener("change", (e) => {
-    GROUP_COLORS = e.matches ? GROUP_COLORS_DARK : GROUP_COLORS_LIGHT;
-    render();
-  });
-
-  refreshState();
+          refreshState();
         });
         picker.appendChild(opt);
       }
@@ -1330,13 +1314,7 @@
           targetGroupId: group.id
         });
       }
-      // React to live Light/Dark theme switches
-  darkSchemeQuery.addEventListener("change", (e) => {
-    GROUP_COLORS = e.matches ? GROUP_COLORS_DARK : GROUP_COLORS_LIGHT;
-    render();
-  });
-
-  refreshState();
+      refreshState();
     });
 
     // Dropping a dragged group before/after this group block
@@ -1366,13 +1344,7 @@
         targetGroupId: group.id,
         position
       });
-      // React to live Light/Dark theme switches
-  darkSchemeQuery.addEventListener("change", (e) => {
-    GROUP_COLORS = e.matches ? GROUP_COLORS_DARK : GROUP_COLORS_LIGHT;
-    render();
-  });
-
-  refreshState();
+      refreshState();
     });
 
     const chevron = document.createElement("span");
@@ -1380,15 +1352,16 @@
     chevron.innerHTML = ICONS.chevron;
     header.appendChild(chevron);
 
-    const dot = document.createElement("span");
-    dot.className = "group-dot";
-    dot.style.background = theme.dot;
-    header.appendChild(dot);
+    const titleWrap = document.createElement("div");
+    titleWrap.className = "group-title-wrap";
 
-    const titleEl = document.createElement("span");
-    titleEl.className = "group-title";
-    titleEl.textContent = group.title || "未命名分组";
-    header.appendChild(titleEl);
+    const titleChip = document.createElement("span");
+    titleChip.className = "group-chip";
+    titleChip.style.background = theme.dot;
+    titleChip.style.color = theme.chipText;
+    titleChip.textContent = group.title || "未命名分组";
+    titleWrap.appendChild(titleChip);
+    header.appendChild(titleWrap);
 
     const countEl = document.createElement("span");
     countEl.className = "group-count";
@@ -1429,13 +1402,7 @@
       if (editingGroupId === group.id) editingGroupId = null;
       await sendMessage({ type: "UNGROUP_ALL_IN_GROUP", groupId: group.id });
       showToast("已解散分组");
-      // React to live Light/Dark theme switches
-  darkSchemeQuery.addEventListener("change", (e) => {
-    GROUP_COLORS = e.matches ? GROUP_COLORS_DARK : GROUP_COLORS_LIGHT;
-    render();
-  });
-
-  refreshState();
+      refreshState();
     });
     actions.appendChild(ungroupAllBtn);
 
@@ -1443,13 +1410,7 @@
 
     header.addEventListener("click", async () => {
       await sendMessage({ type: "TOGGLE_GROUP_COLLAPSE", groupId: group.id });
-      // React to live Light/Dark theme switches
-  darkSchemeQuery.addEventListener("change", (e) => {
-    GROUP_COLORS = e.matches ? GROUP_COLORS_DARK : GROUP_COLORS_LIGHT;
-    render();
-  });
-
-  refreshState();
+      refreshState();
     });
 
     block.appendChild(header);
@@ -1477,13 +1438,7 @@
           const newTitle = input.value.trim();
           editingGroupId = null;
           await sendMessage({ type: "UPDATE_GROUP", groupId: group.id, title: newTitle });
-          // React to live Light/Dark theme switches
-  darkSchemeQuery.addEventListener("change", (e) => {
-    GROUP_COLORS = e.matches ? GROUP_COLORS_DARK : GROUP_COLORS_LIGHT;
-    render();
-  });
-
-  refreshState();
+          refreshState();
         } else if (e.key === "Escape") {
           e.preventDefault();
           editingGroupId = null;
@@ -1507,13 +1462,7 @@
             title: input.value.trim(),
             color: colorKey
           });
-          // React to live Light/Dark theme switches
-  darkSchemeQuery.addEventListener("change", (e) => {
-    GROUP_COLORS = e.matches ? GROUP_COLORS_DARK : GROUP_COLORS_LIGHT;
-    render();
-  });
-
-  refreshState();
+          refreshState();
         });
         palette.appendChild(swatch);
       }
@@ -1598,13 +1547,7 @@
           targetTabId: tab.id,
           position
         });
-        // React to live Light/Dark theme switches
-  darkSchemeQuery.addEventListener("change", (e) => {
-    GROUP_COLORS = e.matches ? GROUP_COLORS_DARK : GROUP_COLORS_LIGHT;
-    render();
-  });
-
-  refreshState();
+        refreshState();
       });
 
       tile.addEventListener("click", () => {
@@ -1665,13 +1608,7 @@
       els.sidebar.classList.add("open");
     }
     if (shouldRefresh) {
-      // React to live Light/Dark theme switches
-  darkSchemeQuery.addEventListener("change", (e) => {
-    GROUP_COLORS = e.matches ? GROUP_COLORS_DARK : GROUP_COLORS_LIGHT;
-    render();
-  });
-
-  refreshState();
+      refreshState();
     }
   }
 
@@ -1844,13 +1781,7 @@
     } else if (currentDrag.type === "group") {
       await sendMessage({ type: "MOVE_GROUP", mode: "to-end", groupId: currentDrag.id });
     }
-    // React to live Light/Dark theme switches
-  darkSchemeQuery.addEventListener("change", (e) => {
-    GROUP_COLORS = e.matches ? GROUP_COLORS_DARK : GROUP_COLORS_LIGHT;
-    render();
-  });
-
-  refreshState();
+    refreshState();
   });
 
   document.addEventListener(
@@ -1933,13 +1864,7 @@
       } else {
         showToast("暂无相同域名的多个未分组标签");
       }
-      // React to live Light/Dark theme switches
-  darkSchemeQuery.addEventListener("change", (e) => {
-    GROUP_COLORS = e.matches ? GROUP_COLORS_DARK : GROUP_COLORS_LIGHT;
-    render();
-  });
-
-  refreshState();
+      refreshState();
     }
   });
 
@@ -2040,13 +1965,7 @@
     if (!message || !message.type) return;
     if (message.type === "STATE_CHANGED") {
       if (isOpen || state.settings.fullscreenOnly || state.settings.pinned) {
-        // React to live Light/Dark theme switches
-  darkSchemeQuery.addEventListener("change", (e) => {
-    GROUP_COLORS = e.matches ? GROUP_COLORS_DARK : GROUP_COLORS_LIGHT;
-    render();
-  });
-
-  refreshState();
+        refreshState();
       }
     } else if (message.type === "SETTINGS_CHANGED" && message.settings) {
       state.settings = message.settings;
@@ -2070,7 +1989,6 @@
     }
   });
 
-  // React to live Light/Dark theme switches
   darkSchemeQuery.addEventListener("change", (e) => {
     GROUP_COLORS = e.matches ? GROUP_COLORS_DARK : GROUP_COLORS_LIGHT;
     render();
