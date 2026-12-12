@@ -3,18 +3,34 @@
   if (window.__ARC_EDGE_SIDEBAR_MOUNTED__) return;
   window.__ARC_EDGE_SIDEBAR_MOUNTED__ = true;
 
-  const GROUP_COLORS = {
-    blue: { dot: "#60a5fa", bg: "rgba(96, 165, 250, 0.14)", border: "rgba(96, 165, 250, 0.34)" },
-    purple: { dot: "#c084fc", bg: "rgba(192, 132, 252, 0.14)", border: "rgba(192, 132, 252, 0.34)" },
-    pink: { dot: "#f472b6", bg: "rgba(244, 114, 182, 0.14)", border: "rgba(244, 114, 182, 0.34)" },
-    red: { dot: "#f87171", bg: "rgba(248, 113, 113, 0.14)", border: "rgba(248, 113, 113, 0.34)" },
-    orange: { dot: "#fb923c", bg: "rgba(251, 146, 60, 0.14)", border: "rgba(251, 146, 60, 0.34)" },
-    yellow: { dot: "#facc15", bg: "rgba(250, 204, 21, 0.13)", border: "rgba(250, 204, 21, 0.32)" },
-    green: { dot: "#4ade80", bg: "rgba(74, 222, 128, 0.14)", border: "rgba(74, 222, 128, 0.34)" },
-    cyan: { dot: "#22d3ee", bg: "rgba(34, 211, 238, 0.14)", border: "rgba(34, 211, 238, 0.34)" },
-    grey: { dot: "#9ca3af", bg: "rgba(156, 163, 175, 0.14)", border: "rgba(156, 163, 175, 0.3)" }
+  // Official Chrome GM3 Tab Group palettes (Light & Dark)
+  const GROUP_COLORS_LIGHT = {
+    blue: { dot: "#1a73e8", bg: "rgba(26, 115, 232, 0.08)", border: "rgba(26, 115, 232, 0.24)" },
+    purple: { dot: "#9334e6", bg: "rgba(147, 52, 230, 0.08)", border: "rgba(147, 52, 230, 0.24)" },
+    pink: { dot: "#e52592", bg: "rgba(229, 37, 146, 0.08)", border: "rgba(229, 37, 146, 0.24)" },
+    red: { dot: "#d93025", bg: "rgba(217, 48, 37, 0.08)", border: "rgba(217, 48, 37, 0.24)" },
+    orange: { dot: "#e8710a", bg: "rgba(232, 113, 10, 0.08)", border: "rgba(232, 113, 10, 0.24)" },
+    yellow: { dot: "#f9ab00", bg: "rgba(249, 171, 0, 0.11)", border: "rgba(249, 171, 0, 0.30)" },
+    green: { dot: "#1e8e3e", bg: "rgba(30, 142, 62, 0.08)", border: "rgba(30, 142, 62, 0.24)" },
+    cyan: { dot: "#129eaf", bg: "rgba(18, 158, 175, 0.08)", border: "rgba(18, 158, 175, 0.24)" },
+    grey: { dot: "#5f6368", bg: "rgba(95, 99, 104, 0.08)", border: "rgba(95, 99, 104, 0.22)" }
   };
-  const COLOR_KEYS = Object.keys(GROUP_COLORS);
+
+  const GROUP_COLORS_DARK = {
+    blue: { dot: "#8ab4f8", bg: "rgba(138, 180, 248, 0.12)", border: "rgba(138, 180, 248, 0.30)" },
+    purple: { dot: "#c58af9", bg: "rgba(197, 138, 249, 0.12)", border: "rgba(197, 138, 249, 0.30)" },
+    pink: { dot: "#ff8bcb", bg: "rgba(255, 139, 203, 0.12)", border: "rgba(255, 139, 203, 0.30)" },
+    red: { dot: "#f28b82", bg: "rgba(242, 139, 130, 0.12)", border: "rgba(242, 139, 130, 0.30)" },
+    orange: { dot: "#fcad70", bg: "rgba(252, 173, 112, 0.12)", border: "rgba(252, 173, 112, 0.30)" },
+    yellow: { dot: "#fdd663", bg: "rgba(253, 214, 99, 0.11)", border: "rgba(253, 214, 99, 0.28)" },
+    green: { dot: "#81c995", bg: "rgba(129, 201, 149, 0.12)", border: "rgba(129, 201, 149, 0.30)" },
+    cyan: { dot: "#78d9ec", bg: "rgba(120, 217, 236, 0.12)", border: "rgba(120, 217, 236, 0.30)" },
+    grey: { dot: "#bdc1c6", bg: "rgba(189, 193, 198, 0.11)", border: "rgba(189, 193, 198, 0.26)" }
+  };
+
+  const darkSchemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
+  let GROUP_COLORS = darkSchemeQuery.matches ? GROUP_COLORS_DARK : GROUP_COLORS_LIGHT;
+  const COLOR_KEYS = Object.keys(GROUP_COLORS_LIGHT);
 
   const ICONS = {
     back: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg>`,
@@ -96,12 +112,78 @@
         *, *::before, *::after {
           box-sizing: border-box;
         }
+        /* Chrome Native GM3 Light Theme (default) */
         :host {
           all: initial;
           font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
-          color: #f4f4f6;
           -webkit-font-smoothing: antialiased;
+
+          --bg-shell: rgba(246, 248, 252, 0.96);
+          --border-shell: rgba(68, 71, 70, 0.16);
+          --shadow-shell: 0 12px 32px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.08);
+          --text-primary: #1f1f1f;
+          --text-secondary: #444746;
+          --text-muted: #5f6368;
+          --hover-bg: rgba(31, 31, 31, 0.07);
+          --hover-strong: rgba(31, 31, 31, 0.12);
+          --active-tab-bg: #d3e3fd;
+          --active-tab-text: #041e49;
+          --omnibox-bg: #edf2fa;
+          --omnibox-hover: #e1e9f7;
+          --omnibox-focus-bg: #ffffff;
+          --accent: #0b57d0;
+          --accent-soft: rgba(11, 87, 208, 0.14);
+          --accent-ring: rgba(11, 87, 208, 0.24);
+          --pill-bg: #ffffff;
+          --pill-border: rgba(68, 71, 70, 0.16);
+          --divider: rgba(68, 71, 70, 0.12);
+          --popover-bg: #ffffff;
+          --popover-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+          --switch-off: rgba(68, 71, 70, 0.28);
+          --switch-knob: #ffffff;
+          --toast-bg: #1f1f1f;
+          --toast-text: #ffffff;
+          --scrollbar: rgba(68, 71, 70, 0.22);
+          --indicator: rgba(26, 115, 232, 0.52);
+          --star-active: #1a73e8;
+
+          color: var(--text-primary);
         }
+
+        /* Chrome Native GM3 Dark Theme */
+        @media (prefers-color-scheme: dark) {
+          :host {
+            --bg-shell: rgba(32, 33, 36, 0.96);
+            --border-shell: rgba(255, 255, 255, 0.12);
+            --shadow-shell: 0 16px 40px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.28);
+            --text-primary: #e3e3e3;
+            --text-secondary: #c4c7c5;
+            --text-muted: #9aa0a6;
+            --hover-bg: rgba(255, 255, 255, 0.08);
+            --hover-strong: rgba(255, 255, 255, 0.14);
+            --active-tab-bg: #3c4043;
+            --active-tab-text: #ffffff;
+            --omnibox-bg: #28292c;
+            --omnibox-hover: #303134;
+            --omnibox-focus-bg: #202124;
+            --accent: #8ab4f8;
+            --accent-soft: rgba(138, 180, 248, 0.20);
+            --accent-ring: rgba(138, 180, 248, 0.28);
+            --pill-bg: #292a2d;
+            --pill-border: rgba(255, 255, 255, 0.11);
+            --divider: rgba(255, 255, 255, 0.10);
+            --popover-bg: #292a2d;
+            --popover-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+            --switch-off: rgba(255, 255, 255, 0.22);
+            --switch-knob: #ffffff;
+            --toast-bg: #303134;
+            --toast-text: #e8eaed;
+            --scrollbar: rgba(255, 255, 255, 0.18);
+            --indicator: rgba(138, 180, 248, 0.55);
+            --star-active: #8ab4f8;
+          }
+        }
+
         .trigger-zone {
           position: fixed;
           top: 0;
@@ -123,9 +205,8 @@
           width: 3px;
           height: 48px;
           border-radius: 99px;
-          background: rgba(130, 154, 255, 0.55);
-          box-shadow: 0 0 8px rgba(130, 154, 255, 0.35);
-          opacity: 0.38;
+          background: var(--indicator);
+          opacity: 0.35;
           transition: opacity 0.2s ease, transform 0.2s ease;
           pointer-events: none;
         }
@@ -133,7 +214,7 @@
           opacity: 0;
         }
         .trigger-zone:hover + .trigger-indicator {
-          opacity: 0.95;
+          opacity: 0.92;
           transform: translateY(-50%) scaleY(1.15);
         }
 
@@ -144,14 +225,11 @@
           bottom: 8px;
           width: 282px;
           border-radius: 14px;
-          background: rgba(24, 24, 30, 0.88);
-          backdrop-filter: blur(26px) saturate(180%);
-          -webkit-backdrop-filter: blur(26px) saturate(180%);
-          border: 1px solid rgba(255, 255, 255, 0.13);
-          box-shadow:
-            0 18px 48px rgba(0, 0, 0, 0.48),
-            0 2px 8px rgba(0, 0, 0, 0.28),
-            inset 0 1px 0 rgba(255, 255, 255, 0.08);
+          background: var(--bg-shell);
+          backdrop-filter: blur(20px);
+          -webkit-backdrop-filter: blur(20px);
+          border: 1px solid var(--border-shell);
+          box-shadow: var(--shadow-shell);
           display: flex;
           flex-direction: column;
           padding: 10px;
@@ -188,9 +266,9 @@
           width: 28px;
           height: 28px;
           border: none;
-          border-radius: 8px;
+          border-radius: 999px;
           background: transparent;
-          color: rgba(244, 244, 248, 0.78);
+          color: var(--text-secondary);
           display: inline-flex;
           align-items: center;
           justify-content: center;
@@ -199,25 +277,25 @@
           transition: background 120ms ease, color 120ms ease, transform 100ms ease;
         }
         .icon-btn:hover {
-          background: rgba(255, 255, 255, 0.11);
-          color: #ffffff;
+          background: var(--hover-bg);
+          color: var(--text-primary);
         }
         .icon-btn:active {
           transform: scale(0.94);
         }
         .icon-btn.active {
-          background: rgba(114, 137, 255, 0.26);
-          color: #a9b8ff;
+          background: var(--accent-soft);
+          color: var(--accent);
         }
         .icon-btn.bookmarked {
-          color: #f6c453;
+          color: var(--star-active);
         }
         .icon-btn svg {
           width: 15px;
           height: 15px;
         }
 
-        /* URL / Search box */
+        /* Chrome-native Pill Omnibox */
         .url-wrap {
           position: relative;
           flex-shrink: 0;
@@ -227,19 +305,19 @@
           align-items: center;
           gap: 6px;
           height: 34px;
-          padding: 0 5px 0 10px;
-          border-radius: 10px;
-          background: rgba(255, 255, 255, 0.08);
-          border: 1px solid rgba(255, 255, 255, 0.08);
+          padding: 0 5px 0 12px;
+          border-radius: 999px;
+          background: var(--omnibox-bg);
+          border: 1px solid transparent;
           transition: background 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
         }
         .url-copy-btn {
           width: 24px;
           height: 24px;
           border: none;
-          border-radius: 6px;
+          border-radius: 999px;
           background: transparent;
-          color: rgba(244, 244, 248, 0.62);
+          color: var(--text-muted);
           display: inline-flex;
           align-items: center;
           justify-content: center;
@@ -249,8 +327,8 @@
           transition: background 120ms ease, color 120ms ease, transform 100ms ease;
         }
         .url-copy-btn:hover {
-          background: rgba(255, 255, 255, 0.14);
-          color: #ffffff;
+          background: var(--hover-strong);
+          color: var(--text-primary);
         }
         .url-copy-btn:active {
           transform: scale(0.92);
@@ -260,17 +338,17 @@
           height: 14px;
         }
         .url-box:hover {
-          background: rgba(255, 255, 255, 0.11);
+          background: var(--omnibox-hover);
         }
         .url-box.focused {
-          background: rgba(16, 16, 22, 0.94);
-          border-color: rgba(130, 154, 255, 0.65);
-          box-shadow: 0 0 0 2px rgba(130, 154, 255, 0.22);
+          background: var(--omnibox-focus-bg);
+          border-color: var(--accent);
+          box-shadow: 0 0 0 2px var(--accent-ring);
         }
         .url-icon {
           width: 14px;
           height: 14px;
-          color: rgba(255, 255, 255, 0.5);
+          color: var(--text-muted);
           flex-shrink: 0;
           display: flex;
           align-items: center;
@@ -286,14 +364,14 @@
           border: none;
           outline: none;
           background: transparent;
-          color: #f5f5f7;
+          color: var(--text-primary);
           font-size: 12.5px;
           font-family: inherit;
           line-height: 1.4;
           text-overflow: ellipsis;
         }
         .url-input::placeholder {
-          color: rgba(255, 255, 255, 0.42);
+          color: var(--text-muted);
         }
 
         /* Autocomplete dropdown */
@@ -304,10 +382,10 @@
           right: 0;
           max-height: 260px;
           overflow-y: auto;
-          background: rgba(28, 28, 35, 0.98);
-          border: 1px solid rgba(255, 255, 255, 0.14);
-          border-radius: 10px;
-          box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+          background: var(--popover-bg);
+          border: 1px solid var(--border-shell);
+          border-radius: 12px;
+          box-shadow: var(--popover-shadow);
           padding: 4px;
           display: none;
           z-index: 20;
@@ -319,18 +397,18 @@
           display: flex;
           flex-direction: column;
           gap: 2px;
-          padding: 7px 8px;
-          border-radius: 7px;
+          padding: 7px 9px;
+          border-radius: 8px;
           cursor: pointer;
           transition: background 100ms ease;
         }
         .suggest-item:hover,
         .suggest-item.selected {
-          background: rgba(130, 154, 255, 0.22);
+          background: var(--active-tab-bg);
         }
         .suggest-title {
           font-size: 12px;
-          color: #f4f4f6;
+          color: var(--text-primary);
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
@@ -342,13 +420,13 @@
           font-size: 10px;
           padding: 1px 5px;
           border-radius: 4px;
-          background: rgba(255, 255, 255, 0.1);
-          color: rgba(255, 255, 255, 0.72);
+          background: var(--hover-bg);
+          color: var(--text-secondary);
           flex-shrink: 0;
         }
         .suggest-url {
           font-size: 11px;
-          color: rgba(255, 255, 255, 0.48);
+          color: var(--text-muted);
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
@@ -366,9 +444,9 @@
         }
         .pinned-tile {
           height: 36px;
-          border-radius: 9px;
-          background: rgba(255, 255, 255, 0.07);
-          border: 1px solid rgba(255, 255, 255, 0.06);
+          border-radius: 10px;
+          background: var(--pill-bg);
+          border: 1px solid var(--pill-border);
           display: flex;
           align-items: center;
           justify-content: center;
@@ -376,11 +454,11 @@
           transition: background 120ms ease, border-color 120ms ease;
         }
         .pinned-tile:hover {
-          background: rgba(255, 255, 255, 0.14);
+          background: var(--hover-bg);
         }
         .pinned-tile.active {
-          background: rgba(255, 255, 255, 0.2);
-          border-color: rgba(255, 255, 255, 0.24);
+          background: var(--active-tab-bg);
+          border-color: var(--accent-ring);
         }
         .pinned-tile img {
           width: 16px;
@@ -398,10 +476,10 @@
         .action-pill {
           height: 30px;
           padding: 0 9px;
-          border-radius: 8px;
-          border: 1px solid rgba(255, 255, 255, 0.08);
-          background: rgba(255, 255, 255, 0.05);
-          color: rgba(244, 244, 248, 0.82);
+          border-radius: 999px;
+          border: 1px solid var(--pill-border);
+          background: var(--pill-bg);
+          color: var(--text-secondary);
           font-size: 11.5px;
           font-family: inherit;
           display: inline-flex;
@@ -417,9 +495,8 @@
           justify-content: flex-start;
         }
         .action-pill:hover {
-          background: rgba(255, 255, 255, 0.12);
-          border-color: rgba(255, 255, 255, 0.15);
-          color: #ffffff;
+          background: var(--hover-bg);
+          color: var(--text-primary);
         }
         .action-pill svg {
           width: 13px;
@@ -429,7 +506,7 @@
 
         .divider {
           height: 1px;
-          background: rgba(255, 255, 255, 0.09);
+          background: var(--divider);
           margin: 0 2px;
           flex-shrink: 0;
         }
@@ -448,7 +525,7 @@
           width: 4px;
         }
         .tabs-list::-webkit-scrollbar-thumb {
-          background: rgba(255, 255, 255, 0.16);
+          background: var(--scrollbar);
           border-radius: 99px;
         }
 
@@ -456,8 +533,8 @@
           display: flex;
           flex-direction: column;
           border-radius: 10px;
-          background: rgba(255, 255, 255, 0.035);
-          border: 1px solid rgba(255, 255, 255, 0.07);
+          background: var(--pill-bg);
+          border: 1px solid var(--pill-border);
           padding: 3px;
           gap: 2px;
           flex-shrink: 0;
@@ -468,12 +545,12 @@
           gap: 6px;
           height: 30px;
           padding: 0 6px;
-          border-radius: 7px;
+          border-radius: 8px;
           cursor: pointer;
           transition: background 110ms ease;
         }
         .group-header:hover {
-          background: rgba(255, 255, 255, 0.08);
+          background: var(--hover-bg);
         }
         .group-chevron {
           width: 14px;
@@ -481,7 +558,7 @@
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          color: rgba(255, 255, 255, 0.56);
+          color: var(--text-muted);
           transition: transform 140ms ease;
           flex-shrink: 0;
         }
@@ -503,17 +580,17 @@
           min-width: 0;
           font-size: 12px;
           font-weight: 600;
-          color: rgba(248, 248, 252, 0.92);
+          color: var(--text-primary);
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
         }
         .group-count {
           font-size: 10.5px;
-          color: rgba(255, 255, 255, 0.48);
-          padding: 1px 5px;
+          color: var(--text-muted);
+          padding: 1px 6px;
           border-radius: 99px;
-          background: rgba(255, 255, 255, 0.07);
+          background: var(--hover-bg);
           flex-shrink: 0;
         }
         .group-actions {
@@ -535,8 +612,8 @@
           gap: 6px;
           padding: 6px;
           border-radius: 8px;
-          background: rgba(14, 14, 20, 0.9);
-          border: 1px solid rgba(130, 154, 255, 0.45);
+          background: var(--popover-bg);
+          border: 1px solid var(--accent);
           margin: 2px;
         }
         .group-editor-input {
@@ -544,15 +621,15 @@
           height: 26px;
           padding: 0 8px;
           border-radius: 6px;
-          border: 1px solid rgba(255, 255, 255, 0.14);
-          background: rgba(255, 255, 255, 0.08);
-          color: #ffffff;
+          border: 1px solid var(--pill-border);
+          background: var(--omnibox-bg);
+          color: var(--text-primary);
           font-size: 12px;
           font-family: inherit;
           outline: none;
         }
         .group-editor-input:focus {
-          border-color: rgba(130, 154, 255, 0.8);
+          border-color: var(--accent);
         }
         .color-palette {
           display: flex;
@@ -573,7 +650,7 @@
           transform: scale(1.15);
         }
         .color-swatch.selected {
-          border-color: #ffffff;
+          border-color: var(--text-primary);
           transform: scale(1.15);
         }
 
@@ -583,7 +660,7 @@
           gap: 2px;
           padding-left: 10px;
           margin-left: 9px;
-          border-left: 2px solid rgba(255, 255, 255, 0.14);
+          border-left: 2px solid var(--divider);
         }
         .group-children.collapsed {
           display: none;
@@ -594,21 +671,21 @@
           align-items: center;
           gap: 8px;
           height: 32px;
-          padding: 0 7px;
+          padding: 0 8px;
           border-radius: 8px;
           cursor: pointer;
-          color: rgba(244, 244, 248, 0.82);
+          color: var(--text-secondary);
           transition: background 110ms ease, color 110ms ease;
           flex-shrink: 0;
           position: relative;
         }
         .tab-item:hover {
-          background: rgba(255, 255, 255, 0.09);
-          color: #ffffff;
+          background: var(--hover-bg);
+          color: var(--text-primary);
         }
         .tab-item.active {
-          background: rgba(255, 255, 255, 0.17);
-          color: #ffffff;
+          background: var(--active-tab-bg);
+          color: var(--active-tab-text);
           font-weight: 500;
         }
         .tab-favicon {
@@ -619,7 +696,7 @@
           display: flex;
           align-items: center;
           justify-content: center;
-          color: rgba(255, 255, 255, 0.55);
+          color: var(--text-muted);
           overflow: hidden;
         }
         .tab-favicon img {
@@ -649,9 +726,9 @@
           width: 21px;
           height: 21px;
           border: none;
-          border-radius: 6px;
+          border-radius: 999px;
           background: transparent;
-          color: rgba(255, 255, 255, 0.65);
+          color: var(--text-muted);
           display: inline-flex;
           align-items: center;
           justify-content: center;
@@ -668,8 +745,8 @@
           opacity: 1;
         }
         .tab-mini-btn:hover {
-          background: rgba(255, 255, 255, 0.16);
-          color: #ffffff;
+          background: var(--hover-strong);
+          color: var(--text-primary);
         }
         .tab-mini-btn svg {
           width: 12px;
@@ -680,9 +757,10 @@
         .group-picker {
           margin: 2px 4px 4px 20px;
           padding: 4px;
-          border-radius: 8px;
-          background: rgba(16, 16, 22, 0.96);
-          border: 1px solid rgba(255, 255, 255, 0.14);
+          border-radius: 10px;
+          background: var(--popover-bg);
+          border: 1px solid var(--border-shell);
+          box-shadow: var(--popover-shadow);
           display: flex;
           flex-direction: column;
           gap: 2px;
@@ -695,15 +773,15 @@
           border-radius: 6px;
           border: none;
           background: transparent;
-          color: rgba(244, 244, 248, 0.88);
+          color: var(--text-primary);
           font-size: 11.5px;
           font-family: inherit;
           cursor: pointer;
           text-align: left;
         }
         .picker-option:hover {
-          background: rgba(130, 154, 255, 0.22);
-          color: #ffffff;
+          background: var(--active-tab-bg);
+          color: var(--active-tab-text);
         }
 
         /* Footer */
@@ -711,28 +789,28 @@
           display: flex;
           align-items: center;
           justify-content: space-between;
-          padding: 4px 4px 0;
-          border-top: 1px solid rgba(255, 255, 255, 0.08);
+          padding: 5px 4px 0;
+          border-top: 1px solid var(--divider);
           flex-shrink: 0;
           font-size: 11px;
-          color: rgba(255, 255, 255, 0.52);
+          color: var(--text-muted);
         }
         .toggle-label {
           display: inline-flex;
           align-items: center;
           gap: 6px;
           cursor: pointer;
-          color: rgba(255, 255, 255, 0.68);
+          color: var(--text-secondary);
         }
         .toggle-label:hover {
-          color: #ffffff;
+          color: var(--text-primary);
         }
         .switch {
           position: relative;
           width: 26px;
           height: 15px;
           border-radius: 99px;
-          background: rgba(255, 255, 255, 0.18);
+          background: var(--switch-off);
           transition: background 150ms ease;
         }
         .switch::after {
@@ -743,11 +821,11 @@
           width: 11px;
           height: 11px;
           border-radius: 50%;
-          background: #ffffff;
+          background: var(--switch-knob);
           transition: transform 150ms ease;
         }
         .switch.on {
-          background: #6c84ff;
+          background: var(--accent);
         }
         .switch.on::after {
           transform: translateX(11px);
@@ -758,9 +836,8 @@
           bottom: 40px;
           left: 50%;
           transform: translateX(-50%) translateY(6px);
-          background: rgba(16, 16, 22, 0.96);
-          border: 1px solid rgba(255, 255, 255, 0.15);
-          color: #fff;
+          background: var(--toast-bg);
+          color: var(--toast-text);
           font-size: 11.5px;
           padding: 5px 10px;
           border-radius: 8px;
@@ -769,6 +846,7 @@
           transition: opacity 150ms ease, transform 150ms ease;
           white-space: nowrap;
           z-index: 30;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
         }
         .toast.visible {
           opacity: 1;
@@ -780,20 +858,20 @@
           opacity: 0.36;
         }
         .drop-before {
-          box-shadow: inset 0 2px 0 0 #7c95ff !important;
+          box-shadow: inset 0 2px 0 0 var(--accent) !important;
         }
         .drop-after {
-          box-shadow: inset 0 -2px 0 0 #7c95ff !important;
+          box-shadow: inset 0 -2px 0 0 var(--accent) !important;
         }
         .drop-left {
-          box-shadow: inset 2px 0 0 0 #7c95ff !important;
+          box-shadow: inset 2px 0 0 0 var(--accent) !important;
         }
         .drop-right {
-          box-shadow: inset -2px 0 0 0 #7c95ff !important;
+          box-shadow: inset -2px 0 0 0 var(--accent) !important;
         }
         .drop-into {
-          outline: 1.5px solid #7c95ff !important;
-          background: rgba(124, 149, 255, 0.24) !important;
+          outline: 1.5px solid var(--accent) !important;
+          background: var(--accent-soft) !important;
         }
       </style>
 
@@ -1017,7 +1095,13 @@
           targetTabId: tab.id,
           position
         });
-        refreshState();
+        // React to live Light/Dark theme switches
+  darkSchemeQuery.addEventListener("change", (e) => {
+    GROUP_COLORS = e.matches ? GROUP_COLORS_DARK : GROUP_COLORS_LIGHT;
+    render();
+  });
+
+  refreshState();
       } else if (currentDrag.type === "group" && !inGroup) {
         e.preventDefault();
         e.stopPropagation();
@@ -1031,7 +1115,13 @@
           targetTabId: tab.id,
           position
         });
-        refreshState();
+        // React to live Light/Dark theme switches
+  darkSchemeQuery.addEventListener("change", (e) => {
+    GROUP_COLORS = e.matches ? GROUP_COLORS_DARK : GROUP_COLORS_LIGHT;
+    render();
+  });
+
+  refreshState();
       }
     });
 
@@ -1065,7 +1155,13 @@
       ungroupBtn.addEventListener("click", async (e) => {
         e.stopPropagation();
         await sendMessage({ type: "UNGROUP_TAB", tabId: tab.id });
-        refreshState();
+        // React to live Light/Dark theme switches
+  darkSchemeQuery.addEventListener("change", (e) => {
+    GROUP_COLORS = e.matches ? GROUP_COLORS_DARK : GROUP_COLORS_LIGHT;
+    render();
+  });
+
+  refreshState();
       });
       actions.appendChild(ungroupBtn);
     } else {
@@ -1124,7 +1220,13 @@
           e.stopPropagation();
           groupPickerTabId = null;
           await sendMessage({ type: "ADD_TAB_TO_GROUP", tabId: tab.id, groupId: g.id });
-          refreshState();
+          // React to live Light/Dark theme switches
+  darkSchemeQuery.addEventListener("change", (e) => {
+    GROUP_COLORS = e.matches ? GROUP_COLORS_DARK : GROUP_COLORS_LIGHT;
+    render();
+  });
+
+  refreshState();
         });
         picker.appendChild(opt);
       }
@@ -1228,7 +1330,13 @@
           targetGroupId: group.id
         });
       }
-      refreshState();
+      // React to live Light/Dark theme switches
+  darkSchemeQuery.addEventListener("change", (e) => {
+    GROUP_COLORS = e.matches ? GROUP_COLORS_DARK : GROUP_COLORS_LIGHT;
+    render();
+  });
+
+  refreshState();
     });
 
     // Dropping a dragged group before/after this group block
@@ -1258,7 +1366,13 @@
         targetGroupId: group.id,
         position
       });
-      refreshState();
+      // React to live Light/Dark theme switches
+  darkSchemeQuery.addEventListener("change", (e) => {
+    GROUP_COLORS = e.matches ? GROUP_COLORS_DARK : GROUP_COLORS_LIGHT;
+    render();
+  });
+
+  refreshState();
     });
 
     const chevron = document.createElement("span");
@@ -1315,7 +1429,13 @@
       if (editingGroupId === group.id) editingGroupId = null;
       await sendMessage({ type: "UNGROUP_ALL_IN_GROUP", groupId: group.id });
       showToast("已解散分组");
-      refreshState();
+      // React to live Light/Dark theme switches
+  darkSchemeQuery.addEventListener("change", (e) => {
+    GROUP_COLORS = e.matches ? GROUP_COLORS_DARK : GROUP_COLORS_LIGHT;
+    render();
+  });
+
+  refreshState();
     });
     actions.appendChild(ungroupAllBtn);
 
@@ -1323,7 +1443,13 @@
 
     header.addEventListener("click", async () => {
       await sendMessage({ type: "TOGGLE_GROUP_COLLAPSE", groupId: group.id });
-      refreshState();
+      // React to live Light/Dark theme switches
+  darkSchemeQuery.addEventListener("change", (e) => {
+    GROUP_COLORS = e.matches ? GROUP_COLORS_DARK : GROUP_COLORS_LIGHT;
+    render();
+  });
+
+  refreshState();
     });
 
     block.appendChild(header);
@@ -1351,7 +1477,13 @@
           const newTitle = input.value.trim();
           editingGroupId = null;
           await sendMessage({ type: "UPDATE_GROUP", groupId: group.id, title: newTitle });
-          refreshState();
+          // React to live Light/Dark theme switches
+  darkSchemeQuery.addEventListener("change", (e) => {
+    GROUP_COLORS = e.matches ? GROUP_COLORS_DARK : GROUP_COLORS_LIGHT;
+    render();
+  });
+
+  refreshState();
         } else if (e.key === "Escape") {
           e.preventDefault();
           editingGroupId = null;
@@ -1375,7 +1507,13 @@
             title: input.value.trim(),
             color: colorKey
           });
-          refreshState();
+          // React to live Light/Dark theme switches
+  darkSchemeQuery.addEventListener("change", (e) => {
+    GROUP_COLORS = e.matches ? GROUP_COLORS_DARK : GROUP_COLORS_LIGHT;
+    render();
+  });
+
+  refreshState();
         });
         palette.appendChild(swatch);
       }
@@ -1460,7 +1598,13 @@
           targetTabId: tab.id,
           position
         });
-        refreshState();
+        // React to live Light/Dark theme switches
+  darkSchemeQuery.addEventListener("change", (e) => {
+    GROUP_COLORS = e.matches ? GROUP_COLORS_DARK : GROUP_COLORS_LIGHT;
+    render();
+  });
+
+  refreshState();
       });
 
       tile.addEventListener("click", () => {
@@ -1521,7 +1665,13 @@
       els.sidebar.classList.add("open");
     }
     if (shouldRefresh) {
-      refreshState();
+      // React to live Light/Dark theme switches
+  darkSchemeQuery.addEventListener("change", (e) => {
+    GROUP_COLORS = e.matches ? GROUP_COLORS_DARK : GROUP_COLORS_LIGHT;
+    render();
+  });
+
+  refreshState();
     }
   }
 
@@ -1694,7 +1844,13 @@
     } else if (currentDrag.type === "group") {
       await sendMessage({ type: "MOVE_GROUP", mode: "to-end", groupId: currentDrag.id });
     }
-    refreshState();
+    // React to live Light/Dark theme switches
+  darkSchemeQuery.addEventListener("change", (e) => {
+    GROUP_COLORS = e.matches ? GROUP_COLORS_DARK : GROUP_COLORS_LIGHT;
+    render();
+  });
+
+  refreshState();
   });
 
   document.addEventListener(
@@ -1777,7 +1933,13 @@
       } else {
         showToast("暂无相同域名的多个未分组标签");
       }
-      refreshState();
+      // React to live Light/Dark theme switches
+  darkSchemeQuery.addEventListener("change", (e) => {
+    GROUP_COLORS = e.matches ? GROUP_COLORS_DARK : GROUP_COLORS_LIGHT;
+    render();
+  });
+
+  refreshState();
     }
   });
 
@@ -1878,7 +2040,13 @@
     if (!message || !message.type) return;
     if (message.type === "STATE_CHANGED") {
       if (isOpen || state.settings.fullscreenOnly || state.settings.pinned) {
-        refreshState();
+        // React to live Light/Dark theme switches
+  darkSchemeQuery.addEventListener("change", (e) => {
+    GROUP_COLORS = e.matches ? GROUP_COLORS_DARK : GROUP_COLORS_LIGHT;
+    render();
+  });
+
+  refreshState();
       }
     } else if (message.type === "SETTINGS_CHANGED" && message.settings) {
       state.settings = message.settings;
@@ -1900,6 +2068,12 @@
         els.urlInput.focus();
       }, 60);
     }
+  });
+
+  // React to live Light/Dark theme switches
+  darkSchemeQuery.addEventListener("change", (e) => {
+    GROUP_COLORS = e.matches ? GROUP_COLORS_DARK : GROUP_COLORS_LIGHT;
+    render();
   });
 
   refreshState();
