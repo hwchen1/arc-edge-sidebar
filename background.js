@@ -1,8 +1,9 @@
 const DEFAULT_SETTINGS = {
   fullscreenOnly: false,
-  sidebarWidth: 276,
+  sidebarWidth: 282,
   triggerWidth: 12,
-  pinned: false
+  pinned: false,
+  theme: "auto" // "auto" | "light" | "dark"
 };
 
 const GROUP_COLORS = ["blue", "purple", "pink", "cyan", "green", "orange", "yellow", "red", "grey"];

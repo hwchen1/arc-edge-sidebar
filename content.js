@@ -3,29 +3,29 @@
   if (window.__ARC_EDGE_SIDEBAR_MOUNTED__) return;
   window.__ARC_EDGE_SIDEBAR_MOUNTED__ = true;
 
-  // Official Chrome GM3 Tab Group palettes (Light & Dark)
+  // Official Chrome GM3 Tab Group palettes (Daytime Light & Night Dark)
   const GROUP_COLORS_LIGHT = {
-    blue:   { dot: "#1a73e8", chipText: "#ffffff", bg: "rgba(26, 115, 232, 0.07)", border: "rgba(26, 115, 232, 0.24)" },
-    purple: { dot: "#9334e6", chipText: "#ffffff", bg: "rgba(147, 52, 230, 0.07)", border: "rgba(147, 52, 230, 0.24)" },
-    pink:   { dot: "#e52592", chipText: "#ffffff", bg: "rgba(229, 37, 146, 0.07)", border: "rgba(229, 37, 146, 0.24)" },
-    red:    { dot: "#d93025", chipText: "#ffffff", bg: "rgba(217, 48, 37, 0.07)",  border: "rgba(217, 48, 37, 0.24)" },
-    orange: { dot: "#e8710a", chipText: "#ffffff", bg: "rgba(232, 113, 10, 0.07)", border: "rgba(232, 113, 10, 0.24)" },
-    yellow: { dot: "#f9ab00", chipText: "#202124", bg: "rgba(249, 171, 0, 0.10)",  border: "rgba(249, 171, 0, 0.30)" },
-    green:  { dot: "#1e8e3e", chipText: "#ffffff", bg: "rgba(30, 142, 62, 0.07)",  border: "rgba(30, 142, 62, 0.24)" },
-    cyan:   { dot: "#129eaf", chipText: "#ffffff", bg: "rgba(18, 158, 175, 0.07)", border: "rgba(18, 158, 175, 0.24)" },
-    grey:   { dot: "#5f6368", chipText: "#ffffff", bg: "rgba(95, 99, 104, 0.07)",  border: "rgba(95, 99, 104, 0.22)" }
+    blue:   { dot: "#1a73e8", chipText: "#ffffff", bg: "rgba(26, 115, 232, 0.10)", border: "rgba(26, 115, 232, 0.30)" },
+    purple: { dot: "#9334e6", chipText: "#ffffff", bg: "rgba(147, 52, 230, 0.10)", border: "rgba(147, 52, 230, 0.30)" },
+    pink:   { dot: "#e52592", chipText: "#ffffff", bg: "rgba(229, 37, 146, 0.10)", border: "rgba(229, 37, 146, 0.30)" },
+    red:    { dot: "#d93025", chipText: "#ffffff", bg: "rgba(217, 48, 37, 0.10)",  border: "rgba(217, 48, 37, 0.30)" },
+    orange: { dot: "#e8710a", chipText: "#ffffff", bg: "rgba(232, 113, 10, 0.10)", border: "rgba(232, 113, 10, 0.30)" },
+    yellow: { dot: "#f9ab00", chipText: "#202124", bg: "rgba(249, 171, 0, 0.14)",  border: "rgba(249, 171, 0, 0.36)" },
+    green:  { dot: "#1e8e3e", chipText: "#ffffff", bg: "rgba(30, 142, 62, 0.10)",  border: "rgba(30, 142, 62, 0.30)" },
+    cyan:   { dot: "#129eaf", chipText: "#ffffff", bg: "rgba(18, 158, 175, 0.10)", border: "rgba(18, 158, 175, 0.30)" },
+    grey:   { dot: "#5f6368", chipText: "#ffffff", bg: "rgba(95, 99, 104, 0.10)",  border: "rgba(95, 99, 104, 0.28)" }
   };
 
   const GROUP_COLORS_DARK = {
-    blue:   { dot: "#8ab4f8", chipText: "#202124", bg: "rgba(138, 180, 248, 0.11)", border: "rgba(138, 180, 248, 0.30)" },
-    purple: { dot: "#c58af9", chipText: "#202124", bg: "rgba(197, 138, 249, 0.11)", border: "rgba(197, 138, 249, 0.30)" },
-    pink:   { dot: "#ff8bcb", chipText: "#202124", bg: "rgba(255, 139, 203, 0.11)", border: "rgba(255, 139, 203, 0.30)" },
-    red:    { dot: "#f28b82", chipText: "#202124", bg: "rgba(242, 139, 130, 0.11)", border: "rgba(242, 139, 130, 0.30)" },
-    orange: { dot: "#fcad70", chipText: "#202124", bg: "rgba(252, 173, 112, 0.11)", border: "rgba(252, 173, 112, 0.30)" },
-    yellow: { dot: "#fdd663", chipText: "#202124", bg: "rgba(253, 214, 99, 0.10)",  border: "rgba(253, 214, 99, 0.28)" },
-    green:  { dot: "#81c995", chipText: "#202124", bg: "rgba(129, 201, 149, 0.11)", border: "rgba(129, 201, 149, 0.30)" },
-    cyan:   { dot: "#78d9ec", chipText: "#202124", bg: "rgba(120, 217, 236, 0.11)", border: "rgba(120, 217, 236, 0.30)" },
-    grey:   { dot: "#bdc1c6", chipText: "#202124", bg: "rgba(189, 193, 198, 0.10)", border: "rgba(189, 193, 198, 0.26)" }
+    blue:   { dot: "#8ab4f8", chipText: "#202124", bg: "rgba(138, 180, 248, 0.14)", border: "rgba(138, 180, 248, 0.34)" },
+    purple: { dot: "#c58af9", chipText: "#202124", bg: "rgba(197, 138, 249, 0.14)", border: "rgba(197, 138, 249, 0.34)" },
+    pink:   { dot: "#ff8bcb", chipText: "#202124", bg: "rgba(255, 139, 203, 0.14)", border: "rgba(255, 139, 203, 0.34)" },
+    red:    { dot: "#f28b82", chipText: "#202124", bg: "rgba(242, 139, 130, 0.14)", border: "rgba(242, 139, 130, 0.34)" },
+    orange: { dot: "#fcad70", chipText: "#202124", bg: "rgba(252, 173, 112, 0.14)", border: "rgba(252, 173, 112, 0.34)" },
+    yellow: { dot: "#fdd663", chipText: "#202124", bg: "rgba(253, 214, 99, 0.13)",  border: "rgba(253, 214, 99, 0.32)" },
+    green:  { dot: "#81c995", chipText: "#202124", bg: "rgba(129, 201, 149, 0.14)", border: "rgba(129, 201, 149, 0.34)" },
+    cyan:   { dot: "#78d9ec", chipText: "#202124", bg: "rgba(120, 217, 236, 0.14)", border: "rgba(120, 217, 236, 0.34)" },
+    grey:   { dot: "#bdc1c6", chipText: "#202124", bg: "rgba(189, 193, 198, 0.13)", border: "rgba(189, 193, 198, 0.30)" }
   };
 
   const darkSchemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
@@ -52,7 +52,10 @@
     folder: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.3 4.5a1.2 1.2 0 0 1 1.2-1.2h3l1.4 1.5h4.6a1.2 1.2 0 0 1 1.2 1.2v5.5a1.2 1.2 0 0 1-1.2 1.2h-9a1.2 1.2 0 0 1-1.2-1.2V4.5z"/></svg>`,
     edit: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.9 3.1l2 2-7.1 7.1-2.5.5.5-2.5 7.1-7.1z"/></svg>`,
     ungroup: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 4H3.5v8h3M9.5 8h4M11.5 6l2 2-2 2"/></svg>`,
-    sparkles: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.2l1.1 3.2 3.2 1.1-3.2 1.1L8 10.8 6.9 7.6 3.7 6.5l3.2-1.1L8 2.2z"/><path d="M12.2 10.2l.5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5-1.5-.5 1.5-.5.5-1.5z"/></svg>`
+    sparkles: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.2l1.1 3.2 3.2 1.1-3.2 1.1L8 10.8 6.9 7.6 3.7 6.5l3.2-1.1L8 2.2z"/><path d="M12.2 10.2l.5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5-1.5-.5 1.5-.5.5-1.5z"/></svg>`,
+    sun: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="2.8"/><path d="M8 2v1.4M8 12.6V14M2 8h1.4M12.6 8H14M3.8 3.8l1 1M11.2 11.2l1 1M12.2 3.8l-1 1M4.8 11.2l-1 1"/></svg>`,
+    moon: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12.8 9.6A5 5 0 0 1 6.4 3.2a5.2 5.2 0 1 0 6.4 6.4z"/></svg>`,
+    themeAuto: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5.3"/><path d="M8 2.7v10.6a5.3 5.3 0 0 0 0-10.6z" fill="currentColor"/></svg>`
   };
 
   let state = {
@@ -63,9 +66,10 @@
     isBookmarked: false,
     settings: {
       fullscreenOnly: false,
-      sidebarWidth: 280,
+      sidebarWidth: 282,
       triggerWidth: 12,
-      pinned: false
+      pinned: false,
+      theme: "auto"
     }
   };
 
@@ -112,13 +116,10 @@
         *, *::before, *::after {
           box-sizing: border-box;
         }
-        /* Chrome Native GM3 Light Theme (default) */
-        :host {
-          all: initial;
-          font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
-          -webkit-font-smoothing: antialiased;
-
-          --bg-shell: rgba(246, 248, 252, 0.96);
+        /* Chrome Native GM3 Daytime (Light) Theme */
+        :host,
+        .sidebar-shell[data-theme="light"] {
+          --bg-shell: rgba(237, 242, 250, 0.97);
           --border-shell: rgba(68, 71, 70, 0.16);
           --shadow-shell: 0 12px 32px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.08);
           --text-primary: #1f1f1f;
@@ -126,16 +127,17 @@
           --text-muted: #5f6368;
           --hover-bg: rgba(31, 31, 31, 0.07);
           --hover-strong: rgba(31, 31, 31, 0.12);
-          --active-tab-bg: #d3e3fd;
-          --active-tab-text: #041e49;
-          --omnibox-bg: #edf2fa;
-          --omnibox-hover: #e1e9f7;
+          --active-tab-bg: #ffffff;
+          --active-tab-text: #1f1f1f;
+          --active-tab-shadow: 0 1px 3px rgba(0, 0, 0, 0.10), 0 0 0 1px rgba(68, 71, 70, 0.08);
+          --omnibox-bg: #ffffff;
+          --omnibox-hover: #f8fafd;
           --omnibox-focus-bg: #ffffff;
           --accent: #0b57d0;
           --accent-soft: rgba(11, 87, 208, 0.14);
           --accent-ring: rgba(11, 87, 208, 0.24);
-          --pill-bg: #ffffff;
-          --pill-border: rgba(68, 71, 70, 0.16);
+          --pill-bg: rgba(255, 255, 255, 0.78);
+          --pill-border: rgba(68, 71, 70, 0.14);
           --divider: rgba(68, 71, 70, 0.12);
           --popover-bg: #ffffff;
           --popover-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
@@ -146,42 +148,46 @@
           --scrollbar: rgba(68, 71, 70, 0.22);
           --indicator: rgba(26, 115, 232, 0.52);
           --star-active: #1a73e8;
+        }
 
+        :host {
+          all: initial;
+          font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+          -webkit-font-smoothing: antialiased;
           color: var(--text-primary);
         }
 
-        /* Chrome Native GM3 Dark Theme */
-        @media (prefers-color-scheme: dark) {
-          :host {
-            --bg-shell: rgba(32, 33, 36, 0.96);
-            --border-shell: rgba(255, 255, 255, 0.12);
-            --shadow-shell: 0 16px 40px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.28);
-            --text-primary: #e3e3e3;
-            --text-secondary: #c4c7c5;
-            --text-muted: #9aa0a6;
-            --hover-bg: rgba(255, 255, 255, 0.08);
-            --hover-strong: rgba(255, 255, 255, 0.14);
-            --active-tab-bg: #3c4043;
-            --active-tab-text: #ffffff;
-            --omnibox-bg: #28292c;
-            --omnibox-hover: #303134;
-            --omnibox-focus-bg: #202124;
-            --accent: #8ab4f8;
-            --accent-soft: rgba(138, 180, 248, 0.20);
-            --accent-ring: rgba(138, 180, 248, 0.28);
-            --pill-bg: #292a2d;
-            --pill-border: rgba(255, 255, 255, 0.11);
-            --divider: rgba(255, 255, 255, 0.10);
-            --popover-bg: #292a2d;
-            --popover-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
-            --switch-off: rgba(255, 255, 255, 0.22);
-            --switch-knob: #ffffff;
-            --toast-bg: #303134;
-            --toast-text: #e8eaed;
-            --scrollbar: rgba(255, 255, 255, 0.18);
-            --indicator: rgba(138, 180, 248, 0.55);
-            --star-active: #8ab4f8;
-          }
+        /* Chrome Native GM3 Night (Dark) Theme */
+        .sidebar-shell[data-theme="dark"] {
+          --bg-shell: rgba(32, 33, 36, 0.97);
+          --border-shell: rgba(255, 255, 255, 0.12);
+          --shadow-shell: 0 16px 40px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.28);
+          --text-primary: #e3e3e3;
+          --text-secondary: #c4c7c5;
+          --text-muted: #9aa0a6;
+          --hover-bg: rgba(255, 255, 255, 0.08);
+          --hover-strong: rgba(255, 255, 255, 0.14);
+          --active-tab-bg: #35363a;
+          --active-tab-text: #ffffff;
+          --active-tab-shadow: 0 1px 3px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.08);
+          --omnibox-bg: #292a2d;
+          --omnibox-hover: #303134;
+          --omnibox-focus-bg: #202124;
+          --accent: #8ab4f8;
+          --accent-soft: rgba(138, 180, 248, 0.20);
+          --accent-ring: rgba(138, 180, 248, 0.28);
+          --pill-bg: rgba(41, 42, 45, 0.85);
+          --pill-border: rgba(255, 255, 255, 0.11);
+          --divider: rgba(255, 255, 255, 0.10);
+          --popover-bg: #292a2d;
+          --popover-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+          --switch-off: rgba(255, 255, 255, 0.22);
+          --switch-knob: #ffffff;
+          --toast-bg: #303134;
+          --toast-text: #e8eaed;
+          --scrollbar: rgba(255, 255, 255, 0.18);
+          --indicator: rgba(138, 180, 248, 0.55);
+          --star-active: #8ab4f8;
         }
 
         .trigger-zone {
@@ -691,6 +697,7 @@
         .tab-item.active {
           background: var(--active-tab-bg);
           color: var(--active-tab-text);
+          box-shadow: var(--active-tab-shadow);
           font-weight: 500;
         }
         .tab-favicon {
@@ -891,6 +898,7 @@
             <button class="icon-btn" id="btnReload" title="刷新 (Shift+点击 强制刷新)">${ICONS.reload}</button>
           </div>
           <div class="btn-group">
+            <button class="icon-btn" id="btnTheme" title="主题：跟随系统（点击切换白天/夜晚）">${ICONS.themeAuto}</button>
             <button class="icon-btn" id="btnBookmark" title="收藏/取消收藏当前网页">${ICONS.star}</button>
             <button class="icon-btn" id="btnFullscreen" title="切换全屏模式">${ICONS.fullscreen}</button>
             <button class="icon-btn" id="btnPin" title="固定侧边栏">${ICONS.pin}</button>
@@ -958,6 +966,7 @@
     btnForward: shadow.getElementById("btnForward"),
     btnReload: shadow.getElementById("btnReload"),
     btnCopyUrl: shadow.getElementById("btnCopyUrl"),
+    btnTheme: shadow.getElementById("btnTheme"),
     btnBookmark: shadow.getElementById("btnBookmark"),
     btnFullscreen: shadow.getElementById("btnFullscreen"),
     btnPin: shadow.getElementById("btnPin"),
@@ -1489,7 +1498,33 @@
     return block;
   }
 
+  function resolveThemeMode() {
+    const pref = state.settings?.theme || "auto";
+    if (pref === "light") return "light";
+    if (pref === "dark") return "dark";
+    return darkSchemeQuery.matches ? "dark" : "light";
+  }
+
+  function applyTheme() {
+    const resolved = resolveThemeMode();
+    GROUP_COLORS = resolved === "dark" ? GROUP_COLORS_DARK : GROUP_COLORS_LIGHT;
+    els.sidebar.setAttribute("data-theme", resolved);
+
+    const pref = state.settings?.theme || "auto";
+    if (pref === "light") {
+      els.btnTheme.innerHTML = ICONS.sun;
+      els.btnTheme.title = "当前：Chrome 白天主题（点击切换）";
+    } else if (pref === "dark") {
+      els.btnTheme.innerHTML = ICONS.moon;
+      els.btnTheme.title = "当前：Chrome 夜晚主题（点击切换）";
+    } else {
+      els.btnTheme.innerHTML = ICONS.themeAuto;
+      els.btnTheme.title = `当前：跟随系统（${resolved === "dark" ? "夜晚" : "白天"}，点击切换）`;
+    }
+  }
+
   function render() {
+    applyTheme();
     const { tabs, groups = {}, isBookmarked, isFullscreen, settings } = state;
 
     els.btnPin.classList.toggle("active", Boolean(settings.pinned));
@@ -1816,6 +1851,17 @@
     }
   });
 
+  els.btnTheme.addEventListener("click", async () => {
+    const order = ["auto", "light", "dark"];
+    const cur = state.settings.theme || "auto";
+    const next = order[(order.indexOf(cur) + 1) % order.length];
+    state.settings.theme = next;
+    render();
+    await sendMessage({ type: "UPDATE_SETTINGS", patch: { theme: next } });
+    const names = { auto: "主题：跟随系统", light: "主题：Chrome 白天", dark: "主题：Chrome 夜晚" };
+    showToast(names[next]);
+  });
+
   els.btnBookmark.addEventListener("click", async () => {
     const res = await sendMessage({ type: "TOGGLE_BOOKMARK" });
     if (res?.ok) {
@@ -1989,8 +2035,7 @@
     }
   });
 
-  darkSchemeQuery.addEventListener("change", (e) => {
-    GROUP_COLORS = e.matches ? GROUP_COLORS_DARK : GROUP_COLORS_LIGHT;
+  darkSchemeQuery.addEventListener("change", () => {
     render();
   });
 
