@@ -51,6 +51,7 @@
     groups: {},
     activeTabId: null,
     isFullscreen: false,
+    isToolbarHidden: false,
     isBookmarked: false,
     settings: {
       strictFullscreenOnly: true,
@@ -1042,9 +1043,12 @@
 
   function isTrueCompleteFullscreen() {
     const fsEl = document.fullscreenElement;
-    // Strictly require page-level DOM fullscreen (e.g. "Full Screen for Google Chrome" on <html>/<body>).
-    // Normal Chrome windows and macOS native fullscreen (Control+Cmd+F / green button) have fullscreenElement === null.
-    return Boolean(fsEl && (fsEl === document.documentElement || fsEl === document.body));
+    // 1. Page-level DOM fullscreen (<html> or <body>)
+    if (fsEl) {
+      return fsEl === document.documentElement || fsEl === document.body;
+    }
+    // 2. Chrome window fullscreen with top tab/address toolbar completely hidden (win.height - tab.height <= 16)
+    return Boolean(state.isFullscreen && state.isToolbarHidden);
   }
 
   function isTriggerAllowed() {
@@ -2071,11 +2075,15 @@
     updateTriggerState();
   });
 
-  // React immediately when Chrome hides/shows its top toolbar (Shift+Cmd+F) or resizes window
+  // Refresh exact Chrome win.height / tab.height when Chrome hides/shows its top toolbar or resizes
+  let resizeSyncTimer = null;
   window.addEventListener(
     "resize",
     () => {
-      updateTriggerState();
+      clearTimeout(resizeSyncTimer);
+      resizeSyncTimer = setTimeout(() => {
+        refreshState();
+      }, 120);
     },
     { passive: true }
   );
