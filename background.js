@@ -616,9 +616,7 @@ async function injectIntoTab(tabId, url) {
 async function injectIntoAllOpenTabs() {
   try {
     const tabs = await chrome.tabs.query({});
-    for (const tab of tabs) {
-      await injectIntoTab(tab.id, tab.url);
-    }
+    await Promise.all(tabs.map((tab) => injectIntoTab(tab.id, tab.url)));
   } catch {
     // Ignore
   }

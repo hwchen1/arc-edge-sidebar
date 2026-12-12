@@ -195,7 +195,7 @@
           top: 0;
           left: 0;
           bottom: 0;
-          width: 12px;
+          width: 16px;
           pointer-events: auto;
           z-index: 1;
           background: transparent;
@@ -1760,26 +1760,26 @@
     renderSuggestions();
   }
 
-  // Edge hover triggers
-  els.triggerZone.addEventListener("mouseenter", () => scheduleOpen(20));
-  els.triggerZone.addEventListener("mouseleave", (e) => {
-    if (e.clientX > 12) {
-      clearTimeout(openTimer);
-    }
+  // Instant, zero-delay edge hover triggers (immune to 120Hz mousemove timer resets)
+  els.triggerZone.addEventListener("mouseenter", () => {
+    if (!isOpen && isTriggerAllowed()) openSidebar(true);
+  });
+  els.triggerZone.addEventListener("pointerenter", () => {
+    if (!isOpen && isTriggerAllowed()) openSidebar(true);
   });
 
   window.addEventListener(
     "mousemove",
     (e) => {
-      if (!isOpen && e.clientX <= 8 && isTriggerAllowed()) {
-        scheduleOpen(15);
+      if (!isOpen && e.clientX <= 14 && isTriggerAllowed()) {
+        openSidebar(true);
       }
     },
     { passive: true }
   );
 
   document.documentElement.addEventListener("mouseleave", (e) => {
-    if (!isOpen && e.clientX <= 4 && e.clientY >= 0 && e.clientY <= window.innerHeight && isTriggerAllowed()) {
+    if (!isOpen && e.clientX <= 10 && e.clientY >= 0 && e.clientY <= window.innerHeight && isTriggerAllowed()) {
       openSidebar(true);
     }
   });
@@ -1790,8 +1790,8 @@
   });
   els.sidebar.addEventListener("mouseleave", (e) => {
     isPointerOverSidebar = false;
-    // Keep open if cursor just grazed the 8px left screen edge margin
-    if (e.clientX <= 8 && e.clientY >= 8 && e.clientY <= window.innerHeight - 8) return;
+    // Keep open if cursor just grazed the left screen edge margin
+    if (e.clientX <= 14 && e.clientY >= 8 && e.clientY <= window.innerHeight - 8) return;
     closeSidebar(false);
   });
 
