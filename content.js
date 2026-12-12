@@ -1042,15 +1042,9 @@
 
   function isTrueCompleteFullscreen() {
     const fsEl = document.fullscreenElement;
-    // 1. Page-level DOM fullscreen (e.g. "Full Screen for Google Chrome" calling requestFullscreen on <html>/<body>)
-    if (fsEl) {
-      return fsEl === document.documentElement || fsEl === document.body;
-    }
-    // 2. Chrome window fullscreen WITH top tab/address toolbar completely hidden
-    //    (Normal macOS Chrome fullscreen with toolbar visible has outerHeight - innerHeight ~= 85~125px)
-    const chromeTopBarHeight = Math.max(0, window.outerHeight - window.innerHeight);
-    const fillsScreenHeight = window.innerHeight >= window.screen.height - 64;
-    return Boolean(state.isFullscreen) && chromeTopBarHeight <= 24 && fillsScreenHeight;
+    // Strictly require page-level DOM fullscreen (e.g. "Full Screen for Google Chrome" on <html>/<body>).
+    // Normal Chrome windows and macOS native fullscreen (Control+Cmd+F / green button) have fullscreenElement === null.
+    return Boolean(fsEl && (fsEl === document.documentElement || fsEl === document.body));
   }
 
   function isTriggerAllowed() {
@@ -1933,10 +1927,19 @@
   });
 
   els.btnFullscreen.addEventListener("click", async () => {
-    const res = await sendMessage({ type: "TOGGLE_FULLSCREEN" });
-    if (res?.ok) {
-      state.isFullscreen = Boolean(res.isFullscreen);
-      render();
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else {
+        await document.documentElement.requestFullscreen();
+      }
+      updateTriggerState();
+    } catch {
+      const res = await sendMessage({ type: "TOGGLE_FULLSCREEN" });
+      if (res?.ok) {
+        state.isFullscreen = Boolean(res.isFullscreen);
+        render();
+      }
     }
   });
 
