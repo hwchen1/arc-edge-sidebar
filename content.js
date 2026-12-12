@@ -53,9 +53,9 @@
     isFullscreen: false,
     isBookmarked: false,
     settings: {
-      fullscreenOnly: false,
+      strictFullscreenOnly: true,
       sidebarWidth: 282,
-      triggerWidth: 12,
+      triggerWidth: 16,
       pinned: false,
       theme: "auto"
     }
@@ -975,8 +975,8 @@
 
         <div class="footer">
           <span id="tabCount">0 个标签</span>
-          <label class="toggle-label" id="fullscreenOnlyToggle" title="开启后仅在 Chrome 全屏时响应左边缘悬停">
-            <span>仅全屏</span>
+          <label class="toggle-label" id="fullscreenOnlyToggle" title="开启后仅在无顶部导航栏的完全全屏下生效（普通窗口及带顶栏的 Mac 全屏不触发）">
+            <span>仅完全全屏</span>
             <span class="switch" id="fullscreenOnlySwitch"></span>
           </label>
         </div>
@@ -1040,16 +1040,45 @@
     shadow.querySelectorAll(".dragging").forEach((el) => el.classList.remove("dragging"));
   }
 
+  function isTrueCompleteFullscreen() {
+    const fsEl = document.fullscreenElement;
+    // 1. Page-level DOM fullscreen (e.g. "Full Screen for Google Chrome" calling requestFullscreen on <html>/<body>)
+    if (fsEl) {
+      return fsEl === document.documentElement || fsEl === document.body;
+    }
+    // 2. Chrome window fullscreen WITH top tab/address toolbar completely hidden
+    //    (Normal macOS Chrome fullscreen with toolbar visible has outerHeight - innerHeight ~= 85~125px)
+    const chromeTopBarHeight = Math.max(0, window.outerHeight - window.innerHeight);
+    const fillsScreenHeight = window.innerHeight >= window.screen.height - 64;
+    return Boolean(state.isFullscreen) && chromeTopBarHeight <= 24 && fillsScreenHeight;
+  }
+
   function isTriggerAllowed() {
-    if (document.fullscreenElement) return false;
-    if (state.settings.fullscreenOnly && !state.isFullscreen) return false;
+    const fsEl = document.fullscreenElement;
+    // Never interrupt video / media element fullscreen (e.g. YouTube/Bilibili player)
+    if (fsEl && fsEl !== document.documentElement && fsEl !== document.body) {
+      return false;
+    }
+    if (state.settings.strictFullscreenOnly !== false) {
+      return isTrueCompleteFullscreen();
+    }
     return true;
   }
 
+  function ensureHostInFullscreenRoot() {
+    const fsEl = document.fullscreenElement;
+    const desiredParent =
+      fsEl === document.body ? document.body : document.documentElement || document.body;
+    if (desiredParent && host.parentElement !== desiredParent) {
+      desiredParent.appendChild(host);
+    }
+  }
+
   function updateTriggerState() {
+    ensureHostInFullscreenRoot();
     const allowed = isTriggerAllowed();
     els.triggerZone.classList.toggle("disabled", !allowed);
-    if (!allowed && !state.settings.pinned && isOpen) {
+    if (!allowed && isOpen) {
       closeSidebar(true);
     }
   }
@@ -1563,7 +1592,7 @@
     els.btnFullscreen.classList.toggle("active", Boolean(isFullscreen));
     els.btnBookmark.classList.toggle("bookmarked", Boolean(isBookmarked));
     els.btnBookmark.innerHTML = isBookmarked ? ICONS.starFilled : ICONS.star;
-    els.fullscreenOnlySwitch.classList.toggle("on", Boolean(settings.fullscreenOnly));
+    els.fullscreenOnlySwitch.classList.toggle("on", state.settings.strictFullscreenOnly !== false);
 
     if (!isInputFocused) {
       els.urlInput.value = formatDisplayUrl(window.location.href);
@@ -1948,11 +1977,11 @@
 
   els.fullscreenOnlyToggle.addEventListener("click", async (e) => {
     e.preventDefault();
-    const nextVal = !state.settings.fullscreenOnly;
-    state.settings.fullscreenOnly = nextVal;
+    const nextVal = !(state.settings.strictFullscreenOnly !== false);
+    state.settings.strictFullscreenOnly = nextVal;
     render();
-    await sendMessage({ type: "UPDATE_SETTINGS", patch: { fullscreenOnly: nextVal } });
-    showToast(nextVal ? "已设为仅全屏显示" : "所有窗口模式均可呼出");
+    await sendMessage({ type: "UPDATE_SETTINGS", patch: { strictFullscreenOnly: nextVal } });
+    showToast(nextVal ? "已设为仅完全全屏生效" : "所有窗口模式均可呼出");
   });
 
   // URL Input interactions
@@ -2039,10 +2068,19 @@
     updateTriggerState();
   });
 
+  // React immediately when Chrome hides/shows its top toolbar (Shift+Cmd+F) or resizes window
+  window.addEventListener(
+    "resize",
+    () => {
+      updateTriggerState();
+    },
+    { passive: true }
+  );
+
   chrome.runtime.onMessage.addListener((message) => {
     if (!message || !message.type) return;
     if (message.type === "STATE_CHANGED") {
-      if (isOpen || state.settings.fullscreenOnly || state.settings.pinned) {
+      if (isOpen || state.settings.strictFullscreenOnly !== false || state.settings.pinned) {
         refreshState();
       }
     } else if (message.type === "SETTINGS_CHANGED" && message.settings) {

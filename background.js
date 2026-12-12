@@ -1,7 +1,7 @@
 const DEFAULT_SETTINGS = {
-  fullscreenOnly: false,
+  strictFullscreenOnly: true,
   sidebarWidth: 282,
-  triggerWidth: 12,
+  triggerWidth: 16,
   pinned: false,
   theme: "auto" // "auto" | "light" | "dark"
 };
