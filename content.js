@@ -3,29 +3,29 @@
   if (window.__ARC_EDGE_SIDEBAR_MOUNTED__) return;
   window.__ARC_EDGE_SIDEBAR_MOUNTED__ = true;
 
-  // Official Chrome GM3 Tab Group palettes (Daytime Light & Night Dark)
+  // Official Chrome GM3 Tab Group palettes (unified soft capsule fill + matching text, no protruding chip)
   const GROUP_COLORS_LIGHT = {
-    blue:   { dot: "#1a73e8", chipText: "#ffffff", bg: "rgba(26, 115, 232, 0.10)", border: "rgba(26, 115, 232, 0.30)" },
-    purple: { dot: "#9334e6", chipText: "#ffffff", bg: "rgba(147, 52, 230, 0.10)", border: "rgba(147, 52, 230, 0.30)" },
-    pink:   { dot: "#e52592", chipText: "#ffffff", bg: "rgba(229, 37, 146, 0.10)", border: "rgba(229, 37, 146, 0.30)" },
-    red:    { dot: "#d93025", chipText: "#ffffff", bg: "rgba(217, 48, 37, 0.10)",  border: "rgba(217, 48, 37, 0.30)" },
-    orange: { dot: "#e8710a", chipText: "#ffffff", bg: "rgba(232, 113, 10, 0.10)", border: "rgba(232, 113, 10, 0.30)" },
-    yellow: { dot: "#f9ab00", chipText: "#202124", bg: "rgba(249, 171, 0, 0.14)",  border: "rgba(249, 171, 0, 0.36)" },
-    green:  { dot: "#1e8e3e", chipText: "#ffffff", bg: "rgba(30, 142, 62, 0.10)",  border: "rgba(30, 142, 62, 0.30)" },
-    cyan:   { dot: "#129eaf", chipText: "#ffffff", bg: "rgba(18, 158, 175, 0.10)", border: "rgba(18, 158, 175, 0.30)" },
-    grey:   { dot: "#5f6368", chipText: "#ffffff", bg: "rgba(95, 99, 104, 0.10)",  border: "rgba(95, 99, 104, 0.28)" }
+    blue:   { dot: "#1a73e8", text: "#174ea6", bg: "rgba(26, 115, 232, 0.14)", border: "rgba(26, 115, 232, 0.28)" },
+    purple: { dot: "#9334e6", text: "#681da8", bg: "rgba(147, 52, 230, 0.13)", border: "rgba(147, 52, 230, 0.28)" },
+    pink:   { dot: "#e52592", text: "#9c166b", bg: "rgba(229, 37, 146, 0.13)", border: "rgba(229, 37, 146, 0.28)" },
+    red:    { dot: "#d93025", text: "#a50e0e", bg: "rgba(217, 48, 37, 0.13)",  border: "rgba(217, 48, 37, 0.28)" },
+    orange: { dot: "#e8710a", text: "#b06000", bg: "rgba(232, 113, 10, 0.14)", border: "rgba(232, 113, 10, 0.28)" },
+    yellow: { dot: "#f9ab00", text: "#8f5600", bg: "rgba(249, 171, 0, 0.18)",  border: "rgba(249, 171, 0, 0.36)" },
+    green:  { dot: "#1e8e3e", text: "#137333", bg: "rgba(30, 142, 62, 0.14)",  border: "rgba(30, 142, 62, 0.28)" },
+    cyan:   { dot: "#129eaf", text: "#007b83", bg: "rgba(18, 158, 175, 0.14)", border: "rgba(18, 158, 175, 0.28)" },
+    grey:   { dot: "#5f6368", text: "#3c4043", bg: "rgba(95, 99, 104, 0.13)",  border: "rgba(95, 99, 104, 0.26)" }
   };
 
   const GROUP_COLORS_DARK = {
-    blue:   { dot: "#8ab4f8", chipText: "#202124", bg: "rgba(138, 180, 248, 0.14)", border: "rgba(138, 180, 248, 0.34)" },
-    purple: { dot: "#c58af9", chipText: "#202124", bg: "rgba(197, 138, 249, 0.14)", border: "rgba(197, 138, 249, 0.34)" },
-    pink:   { dot: "#ff8bcb", chipText: "#202124", bg: "rgba(255, 139, 203, 0.14)", border: "rgba(255, 139, 203, 0.34)" },
-    red:    { dot: "#f28b82", chipText: "#202124", bg: "rgba(242, 139, 130, 0.14)", border: "rgba(242, 139, 130, 0.34)" },
-    orange: { dot: "#fcad70", chipText: "#202124", bg: "rgba(252, 173, 112, 0.14)", border: "rgba(252, 173, 112, 0.34)" },
-    yellow: { dot: "#fdd663", chipText: "#202124", bg: "rgba(253, 214, 99, 0.13)",  border: "rgba(253, 214, 99, 0.32)" },
-    green:  { dot: "#81c995", chipText: "#202124", bg: "rgba(129, 201, 149, 0.14)", border: "rgba(129, 201, 149, 0.34)" },
-    cyan:   { dot: "#78d9ec", chipText: "#202124", bg: "rgba(120, 217, 236, 0.14)", border: "rgba(120, 217, 236, 0.34)" },
-    grey:   { dot: "#bdc1c6", chipText: "#202124", bg: "rgba(189, 193, 198, 0.13)", border: "rgba(189, 193, 198, 0.30)" }
+    blue:   { dot: "#8ab4f8", text: "#8ab4f8", bg: "rgba(138, 180, 248, 0.16)", border: "rgba(138, 180, 248, 0.30)" },
+    purple: { dot: "#c58af9", text: "#c58af9", bg: "rgba(197, 138, 249, 0.16)", border: "rgba(197, 138, 249, 0.30)" },
+    pink:   { dot: "#ff8bcb", text: "#ff8bcb", bg: "rgba(255, 139, 203, 0.16)", border: "rgba(255, 139, 203, 0.30)" },
+    red:    { dot: "#f28b82", text: "#f28b82", bg: "rgba(242, 139, 130, 0.16)", border: "rgba(242, 139, 130, 0.30)" },
+    orange: { dot: "#fcad70", text: "#fcad70", bg: "rgba(252, 173, 112, 0.16)", border: "rgba(252, 173, 112, 0.30)" },
+    yellow: { dot: "#fdd663", text: "#fdd663", bg: "rgba(253, 214, 99, 0.16)",  border: "rgba(253, 214, 99, 0.30)" },
+    green:  { dot: "#81c995", text: "#81c995", bg: "rgba(129, 201, 149, 0.16)", border: "rgba(129, 201, 149, 0.30)" },
+    cyan:   { dot: "#78d9ec", text: "#78d9ec", bg: "rgba(120, 217, 236, 0.16)", border: "rgba(120, 217, 236, 0.30)" },
+    grey:   { dot: "#bdc1c6", text: "#bdc1c6", bg: "rgba(189, 193, 198, 0.15)", border: "rgba(189, 193, 198, 0.28)" }
   };
 
   const darkSchemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
@@ -538,10 +538,10 @@
         .group-block {
           display: flex;
           flex-direction: column;
-          border-radius: 10px;
+          border-radius: 12px;
           background: var(--pill-bg);
           border: 1px solid var(--pill-border);
-          padding: 3px;
+          padding: 4px;
           gap: 2px;
           flex-shrink: 0;
         }
@@ -582,6 +582,17 @@
           align-items: center;
         }
         .group-chip {
+          display: inline-block;
+          max-width: 100%;
+          font-size: 12px;
+          font-weight: 600;
+          line-height: 1.3;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          letter-spacing: 0.1px;
+        }
+        .picker-group-pill {
           display: inline-flex;
           align-items: center;
           max-width: 100%;
@@ -590,11 +601,9 @@
           border-radius: 999px;
           font-size: 11.5px;
           font-weight: 600;
-          line-height: 1;
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
-          letter-spacing: 0.1px;
         }
         .group-count {
           font-size: 10.5px;
@@ -1210,10 +1219,11 @@
         const theme = GROUP_COLORS[g.color] || GROUP_COLORS.grey;
         const opt = document.createElement("button");
         opt.className = "picker-option";
-        opt.innerHTML = `<span class="group-chip"></span>`;
+        opt.innerHTML = `<span class="picker-group-pill"></span>`;
         const optChip = opt.firstElementChild;
-        optChip.style.background = theme.dot;
-        optChip.style.color = theme.chipText;
+        optChip.style.background = theme.bg;
+        optChip.style.color = theme.text;
+        optChip.style.border = `1px solid ${theme.border}`;
         optChip.textContent = g.title || "未命名分组";
         opt.addEventListener("click", async (e) => {
           e.stopPropagation();
@@ -1358,6 +1368,7 @@
 
     const chevron = document.createElement("span");
     chevron.className = "group-chevron" + (group.collapsed ? "" : " expanded");
+    chevron.style.color = theme.text;
     chevron.innerHTML = ICONS.chevron;
     header.appendChild(chevron);
 
@@ -1366,8 +1377,7 @@
 
     const titleChip = document.createElement("span");
     titleChip.className = "group-chip";
-    titleChip.style.background = theme.dot;
-    titleChip.style.color = theme.chipText;
+    titleChip.style.color = theme.text;
     titleChip.textContent = group.title || "未命名分组";
     titleWrap.appendChild(titleChip);
     header.appendChild(titleWrap);
