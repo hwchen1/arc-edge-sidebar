@@ -333,6 +333,27 @@
           width: 14px;
           height: 14px;
         }
+        .url-copy-btn .copy-icon-link,
+        .url-copy-btn .copy-icon-check {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+        }
+        .url-copy-btn .copy-icon-check {
+          display: none;
+        }
+        .url-copy-btn.copied {
+          color: #188038;
+        }
+        .sidebar-shell[data-theme="dark"] .url-copy-btn.copied {
+          color: #81c995;
+        }
+        .url-copy-btn.copied .copy-icon-link {
+          display: none;
+        }
+        .url-copy-btn.copied .copy-icon-check {
+          display: inline-flex;
+        }
         .url-box:hover {
           background: var(--omnibox-hover);
         }
@@ -949,7 +970,10 @@
               autocomplete="off"
               spellcheck="false"
             />
-            <button class="url-copy-btn" id="btnCopyUrl" title="复制当前网址">${ICONS.link}</button>
+            <button class="url-copy-btn" id="btnCopyUrl" title="复制当前网址">
+              <span class="copy-icon-link">${ICONS.link}</span>
+              <span class="copy-icon-check">${ICONS.check}</span>
+            </button>
           </div>
           <div class="suggestions" id="suggestions"></div>
         </div>
@@ -1901,19 +1925,106 @@
   els.btnForward.addEventListener("click", () => sendMessage({ type: "GO_FORWARD" }));
   els.btnReload.addEventListener("click", (e) => sendMessage({ type: "RELOAD", bypassCache: e.shiftKey }));
 
+  let copyBtnResetTimer = null;
+
+  function copyViaExecCommand(text) {
+    const mountRoot = document.fullscreenElement || document.body || document.documentElement;
+    if (!mountRoot) return false;
+
+    const prevActive = document.activeElement;
+    const sel = window.getSelection();
+    const savedRanges = [];
+    if (sel && sel.rangeCount > 0) {
+      for (let i = 0; i < sel.rangeCount; i++) {
+        savedRanges.push(sel.getRangeAt(i).cloneRange());
+      }
+    }
+
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.cssText =
+      "position:fixed;top:0;left:0;width:2px;height:2px;padding:0;border:0;outline:0;opacity:0;pointer-events:none;";
+    mountRoot.appendChild(ta);
+
+    const onCopy = (ev) => {
+      if (ev.clipboardData) {
+        ev.clipboardData.setData("text/plain", text);
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+      }
+    };
+    document.addEventListener("copy", onCopy, true);
+
+    let ok = false;
+    try {
+      ta.focus({ preventScroll: true });
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      ok = document.execCommand("copy");
+    } catch {
+      ok = false;
+    } finally {
+      document.removeEventListener("copy", onCopy, true);
+      ta.remove();
+      if (sel) {
+        sel.removeAllRanges();
+        savedRanges.forEach((r) => {
+          try {
+            sel.addRange(r);
+          } catch {
+            // Ignore detached range
+          }
+        });
+      }
+      if (prevActive && typeof prevActive.focus === "function" && prevActive !== document.body) {
+        try {
+          prevActive.focus({ preventScroll: true });
+        } catch {
+          // Ignore
+        }
+      }
+    }
+    return ok;
+  }
+
+  async function copyTextToClipboard(text) {
+    if (!text) return false;
+    // 1. Try modern Async Clipboard API when available
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      try {
+        if (!document.hasFocus()) {
+          window.focus();
+        }
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        // Fall through to execCommand fallback
+      }
+    }
+    // 2. Fallback: synchronous execCommand("copy") with capture-phase clipboardData override
+    //    Works on http://, strict Permissions-Policy pages, and unfocused/iframe contexts
+    return copyViaExecCommand(text);
+  }
+
   els.btnCopyUrl.addEventListener("mousedown", (e) => {
-    e.preventDefault();
+    if (isInputFocused) {
+      e.preventDefault();
+    }
   });
   els.btnCopyUrl.addEventListener("click", async (e) => {
     e.stopPropagation();
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      els.btnCopyUrl.innerHTML = ICONS.check;
+    const activeTab = state.tabs.find((t) => t.id === state.activeTabId || t.active);
+    const urlToCopy = window.location.href || activeTab?.url || "";
+    const ok = await copyTextToClipboard(urlToCopy);
+    if (ok) {
+      els.btnCopyUrl.classList.add("copied");
       showToast("已复制当前网址");
-      setTimeout(() => {
-        els.btnCopyUrl.innerHTML = ICONS.link;
+      clearTimeout(copyBtnResetTimer);
+      copyBtnResetTimer = setTimeout(() => {
+        els.btnCopyUrl.classList.remove("copied");
       }, 1200);
-    } catch {
+    } else {
       showToast("复制失败");
     }
   });

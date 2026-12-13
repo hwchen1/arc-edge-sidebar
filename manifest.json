@@ -9,7 +9,8 @@
     "storage",
     "history",
     "bookmarks",
-    "scripting"
+    "scripting",
+    "clipboardWrite"
   ],
   "host_permissions": [
     "<all_urls>"
