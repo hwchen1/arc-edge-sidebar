@@ -19,7 +19,7 @@
     "service_worker": "background.js"
   },
   "action": {
-    "default_title": "切换当前窗口完全全屏 (⌥F) — 支持多窗口独立全屏",
+    "default_title": "切换当前窗口完全全屏 (⇧⌘F) — 支持多窗口独立全屏",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",
@@ -46,8 +46,8 @@
   "commands": {
     "toggle-fullscreen": {
       "suggested_key": {
-        "default": "Alt+F",
-        "mac": "Alt+F"
+        "default": "Ctrl+Shift+F",
+        "mac": "Command+Shift+F"
       },
       "description": "切换当前窗口完全全屏（支持多窗口独立全屏）"
     },

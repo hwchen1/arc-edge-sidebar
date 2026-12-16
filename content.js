@@ -954,7 +954,7 @@
           <div class="btn-group">
             <button class="icon-btn" id="btnTheme" title="主题：跟随系统（点击切换白天/夜晚）">${ICONS.themeAuto}</button>
             <button class="icon-btn" id="btnBookmark" title="收藏/取消收藏当前网页">${ICONS.star}</button>
-            <button class="icon-btn" id="btnFullscreen" title="切换当前窗口完全全屏 (⌥F)">${ICONS.fullscreen}</button>
+            <button class="icon-btn" id="btnFullscreen" title="切换当前窗口完全全屏 (⇧⌘F)">${ICONS.fullscreen}</button>
             <button class="icon-btn" id="btnPin" title="固定侧边栏">${ICONS.pin}</button>
           </div>
         </div>
@@ -1620,7 +1620,7 @@
 
     els.btnPin.classList.toggle("active", Boolean(settings.pinned));
     els.btnFullscreen.classList.toggle("active", Boolean(isFullscreen));
-    els.btnFullscreen.title = isFullscreen ? "退出完全全屏 (⌥F)" : "切换当前窗口完全全屏 (⌥F)";
+    els.btnFullscreen.title = isFullscreen ? "退出完全全屏 (⇧⌘F)" : "切换当前窗口完全全屏 (⇧⌘F)";
     els.btnBookmark.classList.toggle("bookmarked", Boolean(isBookmarked));
     els.btnBookmark.innerHTML = isBookmarked ? ICONS.starFilled : ICONS.star;
     els.fullscreenOnlySwitch.classList.toggle("on", state.settings.strictFullscreenOnly !== false);
