@@ -46,10 +46,10 @@
   "commands": {
     "toggle-window-fullscreen": {
       "suggested_key": {
-        "default": "Ctrl+Shift+F",
-        "mac": "Command+Shift+F"
+        "default": "Alt+F",
+        "mac": "Alt+F"
       },
-      "description": "切换当前窗口完全全屏（支持多窗口独立全屏）"
+      "description": "切换当前窗口完全全屏（支持多窗口独立全屏，可改绑 ⇧⌘F）"
     },
     "toggle-sidebar": {
       "suggested_key": {

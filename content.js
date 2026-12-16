@@ -2436,17 +2436,38 @@
     }
   });
 
-  window.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && isOpen && !isInputFocused) {
-      if (editingGroupId !== null || groupPickerTabId !== null) {
-        editingGroupId = null;
-        groupPickerTabId = null;
-        render();
-      } else {
-        closeSidebar(true);
+  window.addEventListener(
+    "keydown",
+    (e) => {
+      // Built-in Shift + Command + F (macOS) window fullscreen toggle
+      if (e.metaKey && e.shiftKey && !e.altKey && !e.ctrlKey && e.code === "KeyF") {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (document.fullscreenElement) {
+          document.exitFullscreen().catch(() => {});
+        }
+        sendMessage({ type: "TOGGLE_FULLSCREEN" }).then((res) => {
+          if (res?.ok) {
+            state.isFullscreen = Boolean(res.isFullscreen);
+            render();
+            setTimeout(() => refreshState(), 400);
+          }
+        });
+        return;
       }
-    }
-  });
+
+      if (e.key === "Escape" && isOpen && !isInputFocused) {
+        if (editingGroupId !== null || groupPickerTabId !== null) {
+          editingGroupId = null;
+          groupPickerTabId = null;
+          render();
+        } else {
+          closeSidebar(true);
+        }
+      }
+    },
+    true
+  );
 
   document.addEventListener("fullscreenchange", () => {
     updateTriggerState();

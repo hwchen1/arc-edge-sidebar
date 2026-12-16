@@ -27,6 +27,8 @@ async function savePrevWindowStates(map) {
   }
 }
 
+const lastFullscreenToggleByWindow = new Map();
+
 async function toggleWindowFullscreen(windowId) {
   const win =
     windowId !== undefined
@@ -35,6 +37,13 @@ async function toggleWindowFullscreen(windowId) {
   if (!win || typeof win.id !== "number") {
     return { ok: false, isFullscreen: false };
   }
+
+  const now = Date.now();
+  const lastAt = lastFullscreenToggleByWindow.get(win.id) || 0;
+  if (now - lastAt < 450) {
+    return { ok: true, isFullscreen: win.state === "fullscreen" };
+  }
+  lastFullscreenToggleByWindow.set(win.id, now);
 
   const prevStates = await getPrevWindowStates();
   const winKey = String(win.id);
