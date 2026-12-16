@@ -43,12 +43,15 @@
     sparkles: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.2l1.1 3.2 3.2 1.1-3.2 1.1L8 10.8 6.9 7.6 3.7 6.5l3.2-1.1L8 2.2z"/><path d="M12.2 10.2l.5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5-1.5-.5 1.5-.5.5-1.5z"/></svg>`,
     sun: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="2.8"/><path d="M8 2v1.4M8 12.6V14M2 8h1.4M12.6 8H14M3.8 3.8l1 1M11.2 11.2l1 1M12.2 3.8l-1 1M4.8 11.2l-1 1"/></svg>`,
     moon: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12.8 9.6A5 5 0 0 1 6.4 3.2a5.2 5.2 0 1 0 6.4 6.4z"/></svg>`,
-    themeAuto: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5.3"/><path d="M8 2.7v10.6a5.3 5.3 0 0 0 0-10.6z" fill="currentColor"/></svg>`
+    themeAuto: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5.3"/><path d="M8 2.7v10.6a5.3 5.3 0 0 0 0-10.6z" fill="currentColor"/></svg>`,
+    external: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5h6v6"/><path d="M12.5 3.5l-7.5 7.5"/></svg>`,
+    pull: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 12.5h-6v-6"/><path d="M3.5 12.5l7.5-7.5"/></svg>`
   };
 
   let state = {
     tabs: [],
     groups: {},
+    syncedGroups: [],
     activeTabId: null,
     isFullscreen: false,
     winHeight: 0,
@@ -62,6 +65,8 @@
       theme: "auto"
     }
   };
+
+  const syncedCollapsedMap = new Map();
 
   let isOpen = false;
   let isInputFocused = false;
@@ -923,6 +928,22 @@
         .dragging {
           opacity: 0.36;
         }
+        .synced-section-label {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          margin: 10px 4px 4px;
+          font-size: 10.5px;
+          font-weight: 600;
+          color: var(--text-muted);
+          letter-spacing: 0.2px;
+        }
+        .synced-section-label::after {
+          content: "";
+          flex: 1;
+          height: 1px;
+          background: var(--divider);
+        }
         .drop-before {
           box-shadow: inset 0 2px 0 0 var(--accent) !important;
         }
@@ -1589,6 +1610,225 @@
     return block;
   }
 
+  function buildSyncedTabRow(tab) {
+    const row = document.createElement("div");
+    row.className = "tab-item";
+    row.title = `点击在当前窗口打开（⌘+点击 新建标签）\n${tab.title}\n${tab.url}`;
+
+    row.appendChild(createFaviconEl(tab.favIconUrl));
+
+    const titleEl = document.createElement("span");
+    titleEl.className = "tab-title";
+    titleEl.textContent = tab.title;
+    row.appendChild(titleEl);
+
+    const actions = document.createElement("div");
+    actions.className = "tab-actions";
+
+    const pullBtn = document.createElement("button");
+    pullBtn.className = "tab-mini-btn";
+    pullBtn.title = "把此标签移到当前窗口";
+    pullBtn.innerHTML = ICONS.pull;
+    pullBtn.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      await sendMessage({ type: "PULL_TAB_TO_CURRENT_WINDOW", tabId: tab.id });
+      showToast("已移到当前窗口");
+      refreshState();
+    });
+    actions.appendChild(pullBtn);
+
+    const jumpBtn = document.createElement("button");
+    jumpBtn.className = "tab-mini-btn";
+    jumpBtn.title = "跳转到原窗口该标签";
+    jumpBtn.innerHTML = ICONS.external;
+    jumpBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      sendMessage({ type: "FOCUS_REMOTE_TAB", tabId: tab.id, windowId: tab.windowId });
+    });
+    actions.appendChild(jumpBtn);
+
+    row.appendChild(actions);
+
+    row.addEventListener("click", async (e) => {
+      if (!tab.url) return;
+      const forceNewTab = Boolean(e.metaKey || e.ctrlKey || e.shiftKey);
+      const res = await sendMessage({
+        type: "OPEN_URL_IN_CURRENT_WINDOW",
+        url: tab.url,
+        forceNewTab
+      });
+      if (res?.ok && !res.reused) {
+        showToast("已在当前窗口打开");
+      }
+      refreshState();
+    });
+
+    row.addEventListener("auxclick", async (e) => {
+      if (e.button === 1 && tab.url) {
+        e.preventDefault();
+        await sendMessage({
+          type: "OPEN_URL_IN_CURRENT_WINDOW",
+          url: tab.url,
+          forceNewTab: true
+        });
+        refreshState();
+      }
+    });
+
+    return row;
+  }
+
+  function buildSyncedGroupBlock(group) {
+    const theme = GROUP_COLORS[group.color] || GROUP_COLORS.grey;
+    const isCollapsed = syncedCollapsedMap.has(group.id)
+      ? Boolean(syncedCollapsedMap.get(group.id))
+      : Boolean(group.collapsed);
+    const groupTabs = group.tabs || [];
+
+    const block = document.createElement("div");
+    block.className = "group-block";
+    block.style.setProperty("--group-bg", theme.bg);
+    block.style.setProperty("--group-border", theme.border);
+    block.style.setProperty("--group-text", theme.text);
+
+    const header = document.createElement("div");
+    header.className = "group-header";
+
+    const chevron = document.createElement("span");
+    chevron.className = "group-chevron" + (isCollapsed ? "" : " expanded");
+    chevron.style.color = theme.text;
+    chevron.innerHTML = ICONS.chevron;
+    header.appendChild(chevron);
+
+    const titleWrap = document.createElement("div");
+    titleWrap.className = "group-title-wrap";
+
+    const titleChip = document.createElement("span");
+    titleChip.className = "group-chip";
+    titleChip.style.color = theme.text;
+    titleChip.textContent = group.title || "未命名分组";
+    titleWrap.appendChild(titleChip);
+    header.appendChild(titleWrap);
+
+    const countEl = document.createElement("span");
+    countEl.className = "group-count";
+    countEl.textContent = String(groupTabs.length);
+    header.appendChild(countEl);
+
+    const actions = document.createElement("div");
+    actions.className = "group-actions";
+
+    const editBtn = document.createElement("button");
+    editBtn.className = "tab-mini-btn";
+    editBtn.title = "编辑分组名称与颜色（同步到所有窗口）";
+    editBtn.innerHTML = ICONS.edit;
+    editBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      groupPickerTabId = null;
+      editingGroupId = editingGroupId === group.id ? null : group.id;
+      render();
+    });
+    actions.appendChild(editBtn);
+
+    if (groupTabs.length > 0) {
+      const jumpWinBtn = document.createElement("button");
+      jumpWinBtn.className = "tab-mini-btn";
+      jumpWinBtn.title = "跳转到原窗口该分组";
+      jumpWinBtn.innerHTML = ICONS.external;
+      jumpWinBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        sendMessage({
+          type: "FOCUS_REMOTE_TAB",
+          tabId: groupTabs[0].id,
+          windowId: group.windowId
+        });
+      });
+      actions.appendChild(jumpWinBtn);
+    }
+
+    header.appendChild(actions);
+
+    header.addEventListener("click", () => {
+      syncedCollapsedMap.set(group.id, !isCollapsed);
+      render();
+    });
+
+    block.appendChild(header);
+
+    // Inline editor (live syncs rename & recolor to the real Chrome Tab Group across all windows)
+    if (editingGroupId === group.id) {
+      const editor = document.createElement("div");
+      editor.className = "group-editor";
+
+      const input = document.createElement("input");
+      input.type = "text";
+      input.className = "group-editor-input";
+      input.placeholder = "输入分组名称，按 Enter 保存";
+      input.value = group.title || "";
+
+      input.addEventListener("focus", () => {
+        isInputFocused = true;
+      });
+      input.addEventListener("blur", () => {
+        isInputFocused = false;
+      });
+      input.addEventListener("keydown", async (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          const newTitle = input.value.trim();
+          editingGroupId = null;
+          await sendMessage({ type: "UPDATE_GROUP", groupId: group.id, title: newTitle });
+          refreshState();
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          editingGroupId = null;
+          render();
+        }
+      });
+
+      const palette = document.createElement("div");
+      palette.className = "color-palette";
+      for (const colorKey of COLOR_KEYS) {
+        const swatch = document.createElement("button");
+        swatch.className = "color-swatch" + (group.color === colorKey ? " selected" : "");
+        swatch.style.background = GROUP_COLORS[colorKey].dot;
+        swatch.title = colorKey;
+        swatch.addEventListener("mousedown", (e) => e.preventDefault());
+        swatch.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          await sendMessage({
+            type: "UPDATE_GROUP",
+            groupId: group.id,
+            title: input.value.trim(),
+            color: colorKey
+          });
+          refreshState();
+        });
+        palette.appendChild(swatch);
+      }
+
+      editor.appendChild(input);
+      editor.appendChild(palette);
+      block.appendChild(editor);
+
+      requestAnimationFrame(() => {
+        input.focus();
+        input.select();
+      });
+    }
+
+    const children = document.createElement("div");
+    children.className = "group-children" + (isCollapsed ? " collapsed" : "");
+    children.style.borderLeftColor = theme.border;
+
+    for (const tab of groupTabs) {
+      children.appendChild(buildSyncedTabRow(tab));
+    }
+
+    block.appendChild(children);
+    return block;
+  }
+
   function resolveThemeMode() {
     const pref = state.settings?.theme || "auto";
     if (pref === "light") return "light";
@@ -1708,9 +1948,25 @@
       }
     }
 
+    // Render cross-window synced tab groups from other open Chrome windows
+    const syncedGroups = Array.isArray(state.syncedGroups) ? state.syncedGroups : [];
+    if (syncedGroups.length > 0) {
+      const sectionLabel = document.createElement("div");
+      sectionLabel.className = "synced-section-label";
+      sectionLabel.textContent = `同步分组 · ${syncedGroups.length}`;
+      els.tabsList.appendChild(sectionLabel);
+
+      for (const sg of syncedGroups) {
+        els.tabsList.appendChild(buildSyncedGroupBlock(sg));
+      }
+    }
+
     const groupCount = Object.keys(groups).length;
-    els.tabCount.textContent =
-      groupCount > 0 ? `${tabs.length} 个标签 · ${groupCount} 个分组` : `${tabs.length} 个标签`;
+    const syncedCount = syncedGroups.length;
+    const parts = [`${tabs.length} 个标签`];
+    if (groupCount > 0) parts.push(`${groupCount} 个分组`);
+    if (syncedCount > 0) parts.push(`${syncedCount} 个同步分组`);
+    els.tabCount.textContent = parts.join(" · ");
     updateTriggerState();
   }
 
@@ -1718,7 +1974,10 @@
     const res = await sendMessage({ type: "GET_STATE" });
     if (res?.ok && res.data) {
       state = res.data;
-      if (editingGroupId !== null && !state.groups?.[editingGroupId]) {
+      const hasEditingGroup =
+        state.groups?.[editingGroupId] ||
+        (Array.isArray(state.syncedGroups) && state.syncedGroups.some((g) => g.id === editingGroupId));
+      if (editingGroupId !== null && !hasEditingGroup) {
         editingGroupId = null;
       }
       render();

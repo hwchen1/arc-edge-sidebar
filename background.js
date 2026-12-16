@@ -108,16 +108,19 @@ function getDomainLabel(url) {
 
 async function getWindowStateForTab(senderTab) {
   const windowId = senderTab?.windowId;
-  const tabQuery = windowId !== undefined ? { windowId } : { currentWindow: true };
 
-  const [tabs, win, settings, groups] = await Promise.all([
-    chrome.tabs.query(tabQuery),
+  const [allTabs, win, settings, allGroups] = await Promise.all([
+    chrome.tabs.query({}),
     windowId !== undefined ? chrome.windows.get(windowId) : chrome.windows.getCurrent(),
     getSettings(),
-    chrome.tabGroups
-      ? chrome.tabGroups.query(windowId !== undefined ? { windowId } : {}).catch(() => [])
-      : Promise.resolve([])
+    chrome.tabGroups ? chrome.tabGroups.query({}).catch(() => []) : Promise.resolve([])
   ]);
+
+  const currentWindowId = win?.id ?? windowId;
+  const tabs = allTabs
+    .filter((t) => t.windowId === currentWindowId)
+    .sort((a, b) => a.index - b.index);
+  const groups = allGroups.filter((g) => g.windowId === currentWindowId);
 
   let isBookmarked = false;
   if (senderTab?.url && /^https?:\/\//.test(senderTab.url)) {
@@ -139,6 +142,43 @@ async function getWindowStateForTab(senderTab) {
     };
   }
 
+  // Build cross-window synced groups from all other open Chrome windows
+  const remoteTabsByGroup = new Map();
+  for (const t of allTabs) {
+    if (t.windowId === currentWindowId) continue;
+    if (typeof t.groupId === "number" && t.groupId !== TAB_GROUP_ID_NONE) {
+      if (!remoteTabsByGroup.has(t.groupId)) {
+        remoteTabsByGroup.set(t.groupId, []);
+      }
+      remoteTabsByGroup.get(t.groupId).push(t);
+    }
+  }
+
+  const syncedGroups = [];
+  for (const g of allGroups) {
+    if (g.windowId === currentWindowId) continue;
+    const gTabs = (remoteTabsByGroup.get(g.id) || []).sort((a, b) => a.index - b.index);
+    if (gTabs.length === 0) continue;
+    syncedGroups.push({
+      id: g.id,
+      windowId: g.windowId,
+      title: g.title || "",
+      color: g.color || "grey",
+      collapsed: Boolean(g.collapsed),
+      tabs: gTabs.map((t) => ({
+        id: t.id,
+        windowId: t.windowId,
+        index: t.index,
+        title: t.title || t.url || "新标签页",
+        url: t.url || "",
+        favIconUrl: t.favIconUrl || "",
+        audible: Boolean(t.audible),
+        muted: Boolean(t.mutedInfo?.muted),
+        groupId: g.id
+      }))
+    });
+  }
+
   const activeTab = tabs.find((t) => t.id === senderTab?.id) || tabs.find((t) => t.active);
   const winHeight = typeof win?.height === "number" ? win.height : 0;
   const tabHeight = typeof activeTab?.height === "number" ? activeTab.height : 0;
@@ -157,6 +197,7 @@ async function getWindowStateForTab(senderTab) {
       groupId: typeof t.groupId === "number" ? t.groupId : TAB_GROUP_ID_NONE
     })),
     groups: groupMap,
+    syncedGroups,
     activeTabId: senderTab?.id ?? tabs.find((t) => t.active)?.id ?? null,
     isFullscreen: win?.state === "fullscreen",
     winHeight,
@@ -172,6 +213,19 @@ async function notifyActiveTab(windowId, payload = { type: "STATE_CHANGED" }) {
     const query =
       windowId !== undefined ? { windowId, active: true } : { active: true, lastFocusedWindow: true };
     const tabs = await chrome.tabs.query(query);
+    for (const tab of tabs) {
+      if (tab.id !== undefined) {
+        chrome.tabs.sendMessage(tab.id, payload).catch(() => {});
+      }
+    }
+  } catch {
+    // Ignore when no injectable tab exists
+  }
+}
+
+async function notifyAllActiveTabs(payload = { type: "STATE_CHANGED" }) {
+  try {
+    const tabs = await chrome.tabs.query({ active: true });
     for (const tab of tabs) {
       if (tab.id !== undefined) {
         chrome.tabs.sendMessage(tab.id, payload).catch(() => {});
@@ -549,6 +603,48 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           sendResponse(result);
           break;
         }
+        case "OPEN_URL_IN_CURRENT_WINDOW": {
+          const targetUrl = message.url;
+          if (!targetUrl) {
+            sendResponse({ ok: false });
+            break;
+          }
+          const targetWinId = winId ?? (await chrome.windows.getLastFocused()).id;
+          if (!message.forceNewTab) {
+            const localTabs = await chrome.tabs.query({ windowId: targetWinId });
+            const existing = localTabs.find((t) => t.url === targetUrl);
+            if (existing?.id !== undefined) {
+              await chrome.tabs.update(existing.id, { active: true });
+              sendResponse({ ok: true, reused: true });
+              break;
+            }
+          }
+          await chrome.tabs.create({ windowId: targetWinId, url: targetUrl, active: true });
+          sendResponse({ ok: true, reused: false });
+          break;
+        }
+        case "FOCUS_REMOTE_TAB": {
+          if (typeof message.windowId === "number") {
+            await chrome.windows.update(message.windowId, { focused: true }).catch(() => {});
+          }
+          if (typeof message.tabId === "number") {
+            await chrome.tabs.update(message.tabId, { active: true }).catch(() => {});
+          }
+          sendResponse({ ok: true });
+          break;
+        }
+        case "PULL_TAB_TO_CURRENT_WINDOW": {
+          if (typeof message.tabId === "number") {
+            const targetWinId = winId ?? (await chrome.windows.getLastFocused()).id;
+            await chrome.tabs.move(message.tabId, { windowId: targetWinId, index: -1 });
+            await chrome.tabs.update(message.tabId, { active: true });
+            await notifyAllActiveTabs();
+            sendResponse({ ok: true });
+            break;
+          }
+          sendResponse({ ok: false });
+          break;
+        }
         case "TOGGLE_BOOKMARK": {
           if (!tab?.url || !/^https?:\/\//.test(tab.url)) {
             sendResponse({ ok: false, isBookmarked: false });
@@ -626,11 +722,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   return true;
 });
 
-// Keep active tab synced when tabs or tab groups change
-chrome.tabs.onCreated.addListener((t) => notifyActiveTab(t.windowId));
-chrome.tabs.onRemoved.addListener((_id, info) => {
-  if (!info.isWindowClosing) notifyActiveTab(info.windowId);
-});
+// Keep active tabs synced across all windows when tabs or tab groups change
+chrome.tabs.onCreated.addListener(() => notifyAllActiveTabs());
+chrome.tabs.onRemoved.addListener(() => notifyAllActiveTabs());
 chrome.tabs.onUpdated.addListener((_id, changeInfo, t) => {
   if (
     changeInfo.title ||
@@ -641,10 +735,14 @@ chrome.tabs.onUpdated.addListener((_id, changeInfo, t) => {
     changeInfo.mutedInfo ||
     changeInfo.groupId !== undefined
   ) {
-    notifyActiveTab(t.windowId);
+    if (changeInfo.groupId !== undefined || (typeof t.groupId === "number" && t.groupId !== TAB_GROUP_ID_NONE)) {
+      notifyAllActiveTabs();
+    } else {
+      notifyActiveTab(t.windowId);
+    }
   }
 });
-chrome.tabs.onMoved.addListener((_id, info) => notifyActiveTab(info.windowId));
+chrome.tabs.onMoved.addListener(() => notifyAllActiveTabs());
 chrome.tabs.onActivated.addListener((info) => notifyActiveTab(info.windowId));
 chrome.windows.onBoundsChanged.addListener((win) => notifyActiveTab(win.id));
 chrome.windows.onRemoved.addListener(async (windowId) => {
@@ -653,13 +751,14 @@ chrome.windows.onRemoved.addListener(async (windowId) => {
     delete prevStates[String(windowId)];
     await savePrevWindowStates(prevStates);
   }
+  notifyAllActiveTabs();
 });
 
 if (chrome.tabGroups) {
-  chrome.tabGroups.onCreated.addListener((g) => notifyActiveTab(g.windowId));
-  chrome.tabGroups.onUpdated.addListener((g) => notifyActiveTab(g.windowId));
-  chrome.tabGroups.onRemoved.addListener((g) => notifyActiveTab(g.windowId));
-  chrome.tabGroups.onMoved.addListener((g) => notifyActiveTab(g.windowId));
+  chrome.tabGroups.onCreated.addListener(() => notifyAllActiveTabs());
+  chrome.tabGroups.onUpdated.addListener(() => notifyAllActiveTabs());
+  chrome.tabGroups.onRemoved.addListener(() => notifyAllActiveTabs());
+  chrome.tabGroups.onMoved.addListener(() => notifyAllActiveTabs());
 }
 
 async function injectIntoTab(tabId, url) {
