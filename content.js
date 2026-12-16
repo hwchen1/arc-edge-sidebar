@@ -1687,9 +1687,8 @@
 
     const block = document.createElement("div");
     block.className = "group-block";
-    block.style.setProperty("--group-bg", theme.bg);
-    block.style.setProperty("--group-border", theme.border);
-    block.style.setProperty("--group-text", theme.text);
+    block.style.background = theme.bg;
+    block.style.borderColor = theme.border;
 
     const header = document.createElement("div");
     header.className = "group-header";
