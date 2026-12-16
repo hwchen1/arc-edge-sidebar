@@ -812,7 +812,7 @@ chrome.action.onClicked.addListener(async (tab) => {
 });
 
 chrome.commands.onCommand.addListener(async (command) => {
-  if (command === "toggle-fullscreen") {
+  if (command === "toggle-window-fullscreen" || command === "toggle-fullscreen") {
     try {
       const win = await chrome.windows.getLastFocused();
       await toggleWindowFullscreen(win?.id);

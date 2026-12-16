@@ -44,7 +44,7 @@
     }
   ],
   "commands": {
-    "toggle-fullscreen": {
+    "toggle-window-fullscreen": {
       "suggested_key": {
         "default": "Ctrl+Shift+F",
         "mac": "Command+Shift+F"
