@@ -19,7 +19,7 @@
     "service_worker": "background.js"
   },
   "action": {
-    "default_title": "切换 Arc Edge 侧边栏",
+    "default_title": "切换当前窗口完全全屏 (⌥F) — 支持多窗口独立全屏",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",
@@ -44,6 +44,13 @@
     }
   ],
   "commands": {
+    "toggle-fullscreen": {
+      "suggested_key": {
+        "default": "Alt+F",
+        "mac": "Alt+F"
+      },
+      "description": "切换当前窗口完全全屏（支持多窗口独立全屏）"
+    },
     "toggle-sidebar": {
       "suggested_key": {
         "default": "Alt+S",

@@ -8,6 +8,58 @@ const DEFAULT_SETTINGS = {
 
 const GROUP_COLORS = ["blue", "purple", "pink", "cyan", "green", "orange", "yellow", "red", "grey"];
 const TAB_GROUP_ID_NONE = chrome.tabGroups?.TAB_GROUP_ID_NONE ?? -1;
+const PREV_WIN_STATE_KEY = "prevWindowStateByWindow";
+
+async function getPrevWindowStates() {
+  try {
+    const res = await chrome.storage.session.get(PREV_WIN_STATE_KEY);
+    return res[PREV_WIN_STATE_KEY] || {};
+  } catch {
+    return {};
+  }
+}
+
+async function savePrevWindowStates(map) {
+  try {
+    await chrome.storage.session.set({ [PREV_WIN_STATE_KEY]: map });
+  } catch {
+    // Ignore
+  }
+}
+
+async function toggleWindowFullscreen(windowId) {
+  const win =
+    windowId !== undefined
+      ? await chrome.windows.get(windowId)
+      : await chrome.windows.getLastFocused();
+  if (!win || typeof win.id !== "number") {
+    return { ok: false, isFullscreen: false };
+  }
+
+  const prevStates = await getPrevWindowStates();
+  const winKey = String(win.id);
+  let nextState;
+
+  if (win.state === "fullscreen") {
+    const saved = prevStates[winKey];
+    nextState = saved === "maximized" ? "maximized" : "normal";
+    delete prevStates[winKey];
+    await savePrevWindowStates(prevStates);
+  } else {
+    prevStates[winKey] = win.state === "maximized" ? "maximized" : "normal";
+    await savePrevWindowStates(prevStates);
+    nextState = "fullscreen";
+  }
+
+  await chrome.windows.update(win.id, { state: nextState });
+
+  // Sync active tab right away and after macOS fullscreen transition settles
+  notifyActiveTab(win.id);
+  setTimeout(() => notifyActiveTab(win.id), 350);
+  setTimeout(() => notifyActiveTab(win.id), 850);
+
+  return { ok: true, isFullscreen: nextState === "fullscreen" };
+}
 
 async function getSettings() {
   const stored = await chrome.storage.local.get(DEFAULT_SETTINGS);
@@ -493,11 +545,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           break;
         }
         case "TOGGLE_FULLSCREEN": {
-          const win =
-            winId !== undefined ? await chrome.windows.get(winId) : await chrome.windows.getCurrent();
-          const nextState = win.state === "fullscreen" ? "normal" : "fullscreen";
-          await chrome.windows.update(win.id, { state: nextState });
-          sendResponse({ ok: true, isFullscreen: nextState === "fullscreen" });
+          const result = await toggleWindowFullscreen(winId);
+          sendResponse(result);
           break;
         }
         case "TOGGLE_BOOKMARK": {
@@ -598,6 +647,13 @@ chrome.tabs.onUpdated.addListener((_id, changeInfo, t) => {
 chrome.tabs.onMoved.addListener((_id, info) => notifyActiveTab(info.windowId));
 chrome.tabs.onActivated.addListener((info) => notifyActiveTab(info.windowId));
 chrome.windows.onBoundsChanged.addListener((win) => notifyActiveTab(win.id));
+chrome.windows.onRemoved.addListener(async (windowId) => {
+  const prevStates = await getPrevWindowStates();
+  if (prevStates[String(windowId)]) {
+    delete prevStates[String(windowId)];
+    await savePrevWindowStates(prevStates);
+  }
+});
 
 if (chrome.tabGroups) {
   chrome.tabGroups.onCreated.addListener((g) => notifyActiveTab(g.windowId));
@@ -648,11 +704,24 @@ chrome.runtime.onStartup.addListener(() => {
   injectIntoAllOpenTabs();
 });
 
-chrome.action.onClicked.addListener((tab) => {
-  sendOrInjectAndSend(tab, { type: "TOGGLE_SIDEBAR" });
+chrome.action.onClicked.addListener(async (tab) => {
+  try {
+    await toggleWindowFullscreen(tab?.windowId);
+  } catch {
+    // Ignore
+  }
 });
 
 chrome.commands.onCommand.addListener(async (command) => {
+  if (command === "toggle-fullscreen") {
+    try {
+      const win = await chrome.windows.getLastFocused();
+      await toggleWindowFullscreen(win?.id);
+    } catch {
+      // Ignore
+    }
+    return;
+  }
   const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
   if (!tab?.id) return;
   if (command === "toggle-sidebar") {
