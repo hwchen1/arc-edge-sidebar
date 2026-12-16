@@ -9,6 +9,40 @@ const DEFAULT_SETTINGS = {
 const GROUP_COLORS = ["blue", "purple", "pink", "cyan", "green", "orange", "yellow", "red", "grey"];
 const TAB_GROUP_ID_NONE = chrome.tabGroups?.TAB_GROUP_ID_NONE ?? -1;
 const PREV_WIN_STATE_KEY = "prevWindowStateByWindow";
+const SYNCED_ORIGIN_KEY = "syncedOriginByTabId";
+
+async function getSyncedOrigins() {
+  try {
+    const res = await chrome.storage.session.get(SYNCED_ORIGIN_KEY);
+    return res[SYNCED_ORIGIN_KEY] || {};
+  } catch {
+    return {};
+  }
+}
+
+async function saveSyncedOrigins(map) {
+  try {
+    await chrome.storage.session.set({ [SYNCED_ORIGIN_KEY]: map });
+  } catch {
+    // Ignore
+  }
+}
+
+async function setSyncedOrigin(localTabId, remoteTabId, remoteGroupId) {
+  if (typeof localTabId !== "number" || typeof remoteTabId !== "number") return;
+  const map = await getSyncedOrigins();
+  map[String(localTabId)] = { remoteTabId, remoteGroupId };
+  await saveSyncedOrigins(map);
+}
+
+async function clearSyncedOrigin(localTabId) {
+  if (typeof localTabId !== "number") return;
+  const map = await getSyncedOrigins();
+  if (map[String(localTabId)]) {
+    delete map[String(localTabId)];
+    await saveSyncedOrigins(map);
+  }
+}
 
 async function getPrevWindowStates() {
   try {
@@ -118,11 +152,12 @@ function getDomainLabel(url) {
 async function getWindowStateForTab(senderTab) {
   const windowId = senderTab?.windowId;
 
-  const [allTabs, win, settings, allGroups] = await Promise.all([
+  const [allTabs, win, settings, allGroups, syncedOrigins] = await Promise.all([
     chrome.tabs.query({}),
     windowId !== undefined ? chrome.windows.get(windowId) : chrome.windows.getCurrent(),
     getSettings(),
-    chrome.tabGroups ? chrome.tabGroups.query({}).catch(() => []) : Promise.resolve([])
+    chrome.tabGroups ? chrome.tabGroups.query({}).catch(() => []) : Promise.resolve([]),
+    getSyncedOrigins()
   ]);
 
   const currentWindowId = win?.id ?? windowId;
@@ -207,6 +242,7 @@ async function getWindowStateForTab(senderTab) {
     })),
     groups: groupMap,
     syncedGroups,
+    syncedOrigins,
     activeTabId: senderTab?.id ?? tabs.find((t) => t.active)?.id ?? null,
     isFullscreen: win?.state === "fullscreen",
     winHeight,
@@ -614,22 +650,51 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         }
         case "OPEN_URL_IN_CURRENT_WINDOW": {
           const targetUrl = message.url;
+          const remoteTabId = typeof message.remoteTabId === "number" ? message.remoteTabId : null;
+          const remoteGroupId = typeof message.remoteGroupId === "number" ? message.remoteGroupId : null;
           if (!targetUrl) {
             sendResponse({ ok: false });
             break;
           }
           const targetWinId = winId ?? (await chrome.windows.getLastFocused()).id;
           if (!message.forceNewTab) {
-            const localTabs = await chrome.tabs.query({ windowId: targetWinId });
-            const existing = localTabs.find((t) => t.url === targetUrl);
+            const [localTabs, origins] = await Promise.all([
+              chrome.tabs.query({ windowId: targetWinId }),
+              getSyncedOrigins()
+            ]);
+            // 1. Prefer an existing ungrouped local tab already linked to this remote tab
+            let existing = null;
+            if (remoteTabId !== null) {
+              existing = localTabs.find(
+                (t) =>
+                  !t.pinned &&
+                  (t.groupId === undefined || t.groupId === TAB_GROUP_ID_NONE) &&
+                  origins[String(t.id)]?.remoteTabId === remoteTabId
+              );
+            }
+            // 2. Fallback to exact URL match in current window
+            if (!existing) {
+              existing = localTabs.find(
+                (t) =>
+                  !t.pinned &&
+                  (t.groupId === undefined || t.groupId === TAB_GROUP_ID_NONE) &&
+                  t.url === targetUrl
+              );
+            }
             if (existing?.id !== undefined) {
+              if (remoteTabId !== null) {
+                await setSyncedOrigin(existing.id, remoteTabId, remoteGroupId);
+              }
               await chrome.tabs.update(existing.id, { active: true });
-              sendResponse({ ok: true, reused: true });
+              sendResponse({ ok: true, reused: true, tabId: existing.id });
               break;
             }
           }
-          await chrome.tabs.create({ windowId: targetWinId, url: targetUrl, active: true });
-          sendResponse({ ok: true, reused: false });
+          const created = await chrome.tabs.create({ windowId: targetWinId, url: targetUrl, active: true });
+          if (created?.id !== undefined && remoteTabId !== null) {
+            await setSyncedOrigin(created.id, remoteTabId, remoteGroupId);
+          }
+          sendResponse({ ok: true, reused: false, tabId: created?.id ?? null });
           break;
         }
         case "FOCUS_REMOTE_TAB": {
@@ -733,8 +798,18 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
 // Keep active tabs synced across all windows when tabs or tab groups change
 chrome.tabs.onCreated.addListener(() => notifyAllActiveTabs());
-chrome.tabs.onRemoved.addListener(() => notifyAllActiveTabs());
-chrome.tabs.onUpdated.addListener((_id, changeInfo, t) => {
+chrome.tabs.onRemoved.addListener(async (tabId) => {
+  await clearSyncedOrigin(tabId);
+  notifyAllActiveTabs();
+});
+chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, t) => {
+  // If user explicitly pinned or moved a synced-opened tab into a local group, detach its synced link
+  if (
+    changeInfo.pinned === true ||
+    (changeInfo.groupId !== undefined && changeInfo.groupId !== TAB_GROUP_ID_NONE)
+  ) {
+    await clearSyncedOrigin(tabId);
+  }
   if (
     changeInfo.title ||
     changeInfo.favIconUrl ||

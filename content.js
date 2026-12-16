@@ -944,6 +944,20 @@
           height: 1px;
           background: var(--divider);
         }
+        .synced-open-dot {
+          width: 5px;
+          height: 5px;
+          border-radius: 50%;
+          background: rgba(255, 255, 255, 0.85);
+          flex-shrink: 0;
+        }
+        .group-block .tab-item.synced-remote {
+          opacity: 0.86;
+        }
+        .group-block .tab-item.synced-remote:hover,
+        .group-block .tab-item.active {
+          opacity: 1;
+        }
         .drop-before {
           box-shadow: inset 0 2px 0 0 var(--accent) !important;
         }
@@ -1610,32 +1624,65 @@
     return block;
   }
 
-  function buildSyncedTabRow(tab) {
-    const row = document.createElement("div");
-    row.className = "tab-item";
-    row.title = `点击在当前窗口打开（⌘+点击 新建标签）\n${tab.title}\n${tab.url}`;
+  function normalizeUrlForMatch(url) {
+    if (!url) return "";
+    let s = url.trim();
+    if (s.endsWith("/") && s.length > 9) {
+      s = s.slice(0, -1);
+    }
+    return s;
+  }
 
-    row.appendChild(createFaviconEl(tab.favIconUrl));
+  function buildSyncedTabRow(tab, boundLocalTab) {
+    const isOpenedHere = Boolean(boundLocalTab);
+    const isActiveHere = Boolean(boundLocalTab?.active);
+    const row = document.createElement("div");
+    row.className = "tab-item" + (isActiveHere ? " active" : isOpenedHere ? "" : " synced-remote");
+    row.title = isOpenedHere
+      ? `已在当前窗口打开 · 点击切换\n${boundLocalTab.title || tab.title}\n${boundLocalTab.url || tab.url}`
+      : `点击在当前窗口打开（⌘+点击 新建标签）\n${tab.title}\n${tab.url}`;
+
+    row.appendChild(createFaviconEl(boundLocalTab?.favIconUrl || tab.favIconUrl));
 
     const titleEl = document.createElement("span");
     titleEl.className = "tab-title";
-    titleEl.textContent = tab.title;
+    titleEl.textContent = boundLocalTab?.title || tab.title;
     row.appendChild(titleEl);
+
+    if (isOpenedHere && !isActiveHere) {
+      const openDot = document.createElement("span");
+      openDot.className = "synced-open-dot";
+      openDot.title = "已在当前窗口后台打开";
+      row.appendChild(openDot);
+    }
 
     const actions = document.createElement("div");
     actions.className = "tab-actions";
 
-    const pullBtn = document.createElement("button");
-    pullBtn.className = "tab-mini-btn";
-    pullBtn.title = "把此标签移到当前窗口";
-    pullBtn.innerHTML = ICONS.pull;
-    pullBtn.addEventListener("click", async (e) => {
-      e.stopPropagation();
-      await sendMessage({ type: "PULL_TAB_TO_CURRENT_WINDOW", tabId: tab.id });
-      showToast("已移到当前窗口");
-      refreshState();
-    });
-    actions.appendChild(pullBtn);
+    if (isOpenedHere) {
+      const closeLocalBtn = document.createElement("button");
+      closeLocalBtn.className = "tab-mini-btn";
+      closeLocalBtn.title = "关闭当前窗口的此标签（不影响原窗口）";
+      closeLocalBtn.innerHTML = ICONS.close;
+      closeLocalBtn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        await sendMessage({ type: "CLOSE_TAB", tabId: boundLocalTab.id });
+        refreshState();
+      });
+      actions.appendChild(closeLocalBtn);
+    } else {
+      const pullBtn = document.createElement("button");
+      pullBtn.className = "tab-mini-btn";
+      pullBtn.title = "把此标签移到当前窗口";
+      pullBtn.innerHTML = ICONS.pull;
+      pullBtn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        await sendMessage({ type: "PULL_TAB_TO_CURRENT_WINDOW", tabId: tab.id });
+        showToast("已移到当前窗口");
+        refreshState();
+      });
+      actions.appendChild(pullBtn);
+    }
 
     const jumpBtn = document.createElement("button");
     jumpBtn.className = "tab-mini-btn";
@@ -1652,25 +1699,34 @@
     row.addEventListener("click", async (e) => {
       if (!tab.url) return;
       const forceNewTab = Boolean(e.metaKey || e.ctrlKey || e.shiftKey);
-      const res = await sendMessage({
+      if (isOpenedHere && !forceNewTab) {
+        sendMessage({ type: "SWITCH_TAB", tabId: boundLocalTab.id });
+        return;
+      }
+      await sendMessage({
         type: "OPEN_URL_IN_CURRENT_WINDOW",
         url: tab.url,
+        remoteTabId: tab.id,
+        remoteGroupId: tab.groupId,
         forceNewTab
       });
-      if (res?.ok && !res.reused) {
-        showToast("已在当前窗口打开");
-      }
       refreshState();
     });
 
     row.addEventListener("auxclick", async (e) => {
       if (e.button === 1 && tab.url) {
         e.preventDefault();
-        await sendMessage({
-          type: "OPEN_URL_IN_CURRENT_WINDOW",
-          url: tab.url,
-          forceNewTab: true
-        });
+        if (isOpenedHere) {
+          await sendMessage({ type: "CLOSE_TAB", tabId: boundLocalTab.id });
+        } else {
+          await sendMessage({
+            type: "OPEN_URL_IN_CURRENT_WINDOW",
+            url: tab.url,
+            remoteTabId: tab.id,
+            remoteGroupId: tab.groupId,
+            forceNewTab: true
+          });
+        }
         refreshState();
       }
     });
@@ -1678,12 +1734,15 @@
     return row;
   }
 
-  function buildSyncedGroupBlock(group) {
+  function buildSyncedGroupBlock(group, localTabByRemoteTabId) {
     const theme = GROUP_COLORS[group.color] || GROUP_COLORS.grey;
+    const groupTabs = group.tabs || [];
+    const hasActiveHere = groupTabs.some((t) => localTabByRemoteTabId.get(t.id)?.active);
     const isCollapsed = syncedCollapsedMap.has(group.id)
       ? Boolean(syncedCollapsedMap.get(group.id))
-      : Boolean(group.collapsed);
-    const groupTabs = group.tabs || [];
+      : hasActiveHere
+        ? false
+        : Boolean(group.collapsed);
 
     const block = document.createElement("div");
     block.className = "group-block";
@@ -1821,7 +1880,7 @@
     children.style.borderLeftColor = theme.border;
 
     for (const tab of groupTabs) {
-      children.appendChild(buildSyncedTabRow(tab));
+      children.appendChild(buildSyncedTabRow(tab, localTabByRemoteTabId.get(tab.id) || null));
     }
 
     block.appendChild(children);
@@ -1928,6 +1987,48 @@
       els.pinnedGrid.appendChild(tile);
     }
 
+    // Match ungrouped local tabs that belong to synced groups so they merge cleanly
+    // inside their synced group capsule instead of popping out as extra loose tabs on top
+    const syncedGroups = Array.isArray(state.syncedGroups) ? state.syncedGroups : [];
+    const syncedOrigins = state.syncedOrigins || {};
+    const localTabByRemoteTabId = new Map();
+    const absorbedLocalTabIds = new Set();
+
+    if (syncedGroups.length > 0) {
+      const looseLocalTabs = normalTabs.filter((t) => t.groupId === undefined || t.groupId === -1);
+      const allSyncedTabs = [];
+      for (const sg of syncedGroups) {
+        for (const st of sg.tabs || []) {
+          allSyncedTabs.push(st);
+        }
+      }
+
+      // Pass 1: Explicit origin link (survives redirects / in-tab navigation!)
+      for (const st of allSyncedTabs) {
+        const match = looseLocalTabs.find(
+          (lt) => !absorbedLocalTabIds.has(lt.id) && syncedOrigins[String(lt.id)]?.remoteTabId === st.id
+        );
+        if (match) {
+          localTabByRemoteTabId.set(st.id, match);
+          absorbedLocalTabIds.add(match.id);
+        }
+      }
+
+      // Pass 2: Normalized URL match fallback
+      for (const st of allSyncedTabs) {
+        if (localTabByRemoteTabId.has(st.id)) continue;
+        const stNorm = normalizeUrlForMatch(st.url);
+        if (!stNorm) continue;
+        const match = looseLocalTabs.find(
+          (lt) => !absorbedLocalTabIds.has(lt.id) && normalizeUrlForMatch(lt.url) === stNorm
+        );
+        if (match) {
+          localTabByRemoteTabId.set(st.id, match);
+          absorbedLocalTabIds.add(match.id);
+        }
+      }
+    }
+
     // Render groups & ungrouped tabs preserving Chrome's natural tab order
     els.tabsList.innerHTML = "";
     let i = 0;
@@ -1942,13 +2043,14 @@
         }
         els.tabsList.appendChild(buildGroupBlock(groups[gid], groupedTabs));
       } else {
-        els.tabsList.appendChild(buildTabRow(current, false));
+        if (!absorbedLocalTabIds.has(current.id)) {
+          els.tabsList.appendChild(buildTabRow(current, false));
+        }
         i += 1;
       }
     }
 
     // Render cross-window synced tab groups from other open Chrome windows
-    const syncedGroups = Array.isArray(state.syncedGroups) ? state.syncedGroups : [];
     if (syncedGroups.length > 0) {
       const sectionLabel = document.createElement("div");
       sectionLabel.className = "synced-section-label";
@@ -1956,7 +2058,7 @@
       els.tabsList.appendChild(sectionLabel);
 
       for (const sg of syncedGroups) {
-        els.tabsList.appendChild(buildSyncedGroupBlock(sg));
+        els.tabsList.appendChild(buildSyncedGroupBlock(sg, localTabByRemoteTabId));
       }
     }
 
